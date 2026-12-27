@@ -8,11 +8,14 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: main
+      - name: Download source code (no git needed)
+        run: |
+          curl -L -o source.zip "https://github.com/${{ github.repository }}/archive/refs/heads/main.zip"
+          unzip -q source.zip -d tmp
+          cp -r tmp/*/. .
+          rm -rf tmp source.zip
 
-      - name: Put build files in place
+      - name: Put build files in their folders
         run: |
           mkdir -p app
           mv -f app.build.gradle app/build.gradle
