@@ -1,1 +1,2696 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>soog log</title>
+<style>
+:root {
+  --bg: #101114;
+  --surface: #191A20;
+  --surface-2: #202127;
+  --border: #292A31;
+  --primary: #A78BFA;
+  --primary-soft: rgba(167,139,250,0.14);
+  --success: #86CBA5;
+  --warning: #F0C674;
+  --danger: #E68181;
+  --text: #F4F4F5;
+  --text-2: #92939D;
+  --radius: 10px;
+  --shadow: 0 8px 30px rgba(0,0,0,0.35);
+  --sidebar-w: 232px;
+  --sidebar-w-collapsed: 64px;
+  color-scheme: dark;
+}
+[data-theme="light"] {
+  --bg: #F6F6F8;
+  --surface: #FFFFFF;
+  --surface-2: #F0F0F4;
+  --border: #E2E2E8;
+  --primary: #7C5CE0;
+  --primary-soft: rgba(124,92,224,0.12);
+  --success: #2F9E6A;
+  --warning: #B7811A;
+  --danger: #D15454;
+  --text: #18181B;
+  --text-2: #6B6C78;
+  --shadow: 0 8px 30px rgba(0,0,0,0.08);
+  color-scheme: light;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.5;
+  overflow: hidden; transition: background .25s, color .25s;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: none; }
+svg { display: block; flex-shrink: 0; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 8px; }
 
+/* Layout */
+.app { display: flex; height: 100vh; width: 100vw; }
+.sidebar {
+  width: var(--sidebar-w); background: var(--surface); border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; padding: 12px 10px; transition: width .2s ease; flex-shrink: 0;
+  position: relative; z-index: 20;
+}
+.sidebar.collapsed { width: var(--sidebar-w-collapsed); }
+.sb-top { display: flex; align-items: center; gap: 10px; padding: 4px 6px 14px; min-height: 44px; }
+.logo { width: 30px; height: 30px; border-radius: 8px; background: var(--primary); display: grid; place-items: center; flex-shrink: 0; }
+.logo svg { color: #fff; }
+.brand { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; }
+.sidebar.collapsed .brand { display: none; }
+.hamburger { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; color: var(--text-2); margin-left: auto; }
+.sidebar.collapsed .hamburger { margin-left: 0; }
+.hamburger:hover { background: var(--surface-2); color: var(--text); }
+.nav { display: flex; flex-direction: column; gap: 2px; }
+.nav-item {
+  position: relative; display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 8px;
+  color: var(--text-2); white-space: nowrap; transition: background .15s, color .15s; text-align: left; width: 100%;
+}
+.nav-item:hover { background: var(--surface-2); color: var(--text); }
+.nav-item.active { background: var(--primary-soft); color: var(--primary); font-weight: 500; }
+.nav-label { overflow: hidden; }
+.sidebar.collapsed .nav-label { display: none; }
+.sidebar.collapsed .nav-item { justify-content: center; padding: 10px 0; }
+.tooltip {
+  display: none; position: absolute; left: calc(100% + 10px); top: 50%; transform: translateY(-50%);
+  background: var(--text); color: var(--bg); padding: 4px 8px; border-radius: 6px; font-size: 12px; white-space: nowrap; pointer-events: none; z-index: 60;
+}
+.sidebar.collapsed .nav-item:hover .tooltip { display: block; }
+.sb-footer { margin-top: auto; padding: 10px 6px 0; color: var(--text-2); font-size: 11px; }
+.sidebar.collapsed .sb-footer { display: none; }
+
+.main { flex: 1; overflow-y: auto; min-width: 0; }
+.page { display: none; padding: 28px 32px 90px; max-width: 1280px; margin: 0 auto; animation: fade .25s ease; }
+.page.active { display: block; }
+@keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+.page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 22px; flex-wrap: wrap; }
+.page-title { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+.page-sub { color: var(--text-2); font-size: 13px; margin-top: 2px; }
+
+/* Components */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+.card-title { font-size: 13px; color: var(--text-2); font-weight: 500; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.grid { display: grid; gap: 14px; }
+.g-4 { grid-template-columns: repeat(4, 1fr); }
+.g-2 { grid-template-columns: repeat(2, 1fr); }
+.g-3 { grid-template-columns: repeat(3, 1fr); }
+.stat-val { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
+.stat-sub { color: var(--text-2); font-size: 12px; margin-top: 2px; }
+.row { display: flex; align-items: center; gap: 10px; }
+.between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.muted { color: var(--text-2); }
+.small { font-size: 12px; }
+.mt { margin-top: 14px; }
+.stack { display: flex; flex-direction: column; gap: 10px; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text); font-weight: 500; font-size: 13px;
+  transition: background .15s, border-color .15s, transform .05s;
+}
+.btn:hover { background: var(--surface-2); }
+.btn:active { transform: scale(.98); }
+.btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary); filter: brightness(1.08); }
+.btn-danger { color: var(--danger); }
+.btn-danger:hover { background: rgba(230,129,129,.12); }
+.btn-ghost { border-color: transparent; background: transparent; color: var(--text-2); }
+.btn-ghost:hover { background: var(--surface-2); color: var(--text); }
+.btn-sm { padding: 4px 9px; font-size: 12px; }
+.btn-icon { width: 30px; height: 30px; padding: 0; justify-content: center; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+
+.field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+.field label { font-size: 12px; color: var(--text-2); font-weight: 500; }
+.input, select.input, textarea.input {
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; outline: none; width: 100%;
+  transition: border-color .15s, box-shadow .15s;
+}
+textarea.input { resize: vertical; min-height: 70px; }
+.input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+.input.err { border-color: var(--danger); }
+.err-msg { color: var(--danger); font-size: 11px; min-height: 0; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.search { position: relative; }
+.search svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-2); }
+.search .input { padding-left: 32px; width: 240px; }
+
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 500; background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border); white-space: nowrap; }
+.dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+.badge.p-high { color: var(--danger); }
+.badge.p-med { color: var(--warning); }
+.badge.p-low { color: var(--success); }
+.badge.s-done { color: var(--success); }
+.badge.s-reading { color: var(--primary); }
+
+.progress { height: 6px; background: var(--surface-2); border-radius: 6px; overflow: hidden; border: 1px solid var(--border); }
+.progress > div { height: 100%; background: var(--primary); border-radius: 6px; transition: width .4s ease; }
+.progress.success > div { background: var(--success); }
+
+.tabs { display: inline-flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; padding: 3px; gap: 2px; }
+.tab { padding: 6px 14px; border-radius: 7px; color: var(--text-2); font-weight: 500; font-size: 13px; transition: all .15s; }
+.tab:hover { color: var(--text); }
+.tab.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+
+.empty { text-align: center; padding: 36px 16px; color: var(--text-2); }
+.empty svg { margin: 0 auto 10px; opacity: .5; }
+.empty-title { color: var(--text); font-weight: 500; margin-bottom: 4px; }
+
+.list-item { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); transition: border-color .15s, background .15s; }
+.list-item:hover { border-color: var(--text-2); }
+.list-item.done { opacity: .6; }
+.list-item.done .li-title { text-decoration: line-through; }
+.list-item.dragging { opacity: .4; }
+.list-item.drop-over { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-soft); }
+.li-main { flex: 1; min-width: 0; }
+.li-title { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.li-meta { color: var(--text-2); font-size: 12px; display: flex; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+.handle { cursor: grab; color: var(--text-2); padding: 2px; }
+.handle:active { cursor: grabbing; }
+.check { width: 18px; height: 18px; border-radius: 6px; border: 1.5px solid var(--text-2); display: grid; place-items: center; flex-shrink: 0; transition: all .15s; }
+.check.on { background: var(--success); border-color: var(--success); color: #101114; }
+
+.table { width: 100%; border-collapse: collapse; }
+.table th, .table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 13px; }
+.table th { color: var(--text-2); font-weight: 500; font-size: 12px; cursor: pointer; user-select: none; }
+.table tr:hover td { background: var(--surface-2); }
+.table .actions { text-align: right; white-space: nowrap; }
+
+.bar-chart { display: flex; align-items: flex-end; gap: 12px; height: 180px; padding-top: 10px; }
+.bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+.bar { width: 100%; max-width: 44px; background: var(--primary); border-radius: 6px 6px 3px 3px; min-height: 2px; transition: height .5s ease; opacity: .9; }
+.bar.today { opacity: 1; }
+.bar-label { font-size: 11px; color: var(--text-2); }
+.bar-value { font-size: 11px; color: var(--text); }
+
+/* Overlay / Modal / Toast */
+.overlay { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px; backdrop-filter: blur(2px); }
+.overlay.open { display: flex; animation: fade .18s ease; }
+.modal { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; width: 100%; max-width: 520px; max-height: 90vh; display: flex; flex-direction: column; box-shadow: var(--shadow); }
+.modal-head { padding: 16px 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+.modal-title { font-weight: 600; font-size: 15px; }
+.modal-body { padding: 18px; overflow-y: auto; }
+.modal-foot { padding: 12px 18px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+
+.toasts { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 8px; z-index: 200; align-items: center; pointer-events: none; }
+.toast { background: var(--text); color: var(--bg); padding: 9px 16px; border-radius: 9px; font-size: 13px; box-shadow: var(--shadow); animation: toastIn .25s ease; pointer-events: auto; }
+.toast.error { background: var(--danger); color: #fff; }
+.toast.success { background: var(--success); color: #101114; }
+@keyframes toastIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* Quick Add */
+.fab { position: fixed; right: 24px; bottom: 24px; width: 52px; height: 52px; border-radius: 50%; background: var(--primary); color: #fff; display: grid; place-items: center; box-shadow: 0 8px 24px rgba(167,139,250,.35); z-index: 50; transition: transform .2s; }
+.fab:hover { transform: scale(1.06); }
+.fab.open { transform: rotate(45deg); }
+.fab-menu { position: fixed; right: 24px; bottom: 88px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 6px; box-shadow: var(--shadow); display: none; flex-direction: column; min-width: 190px; z-index: 50; }
+.fab-menu.open { display: flex; animation: fade .15s ease; }
+.fab-menu button { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; text-align: left; color: var(--text); }
+.fab-menu button:hover { background: var(--surface-2); }
+.fab-menu svg { color: var(--primary); }
+
+/* Timeline */
+.timeline-wrap { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+.tl-toolbar { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--border); gap: 10px; flex-wrap: wrap; }
+.tl-scroll { position: relative; overflow: auto; height: 520px; }
+.tl-body { position: relative; }
+.tl-ruler { position: sticky; top: 0; height: 28px; background: var(--surface); border-bottom: 1px solid var(--border); z-index: 5; }
+.tl-tick { position: absolute; top: 0; height: 100%; border-left: 1px solid var(--border); font-size: 10px; color: var(--text-2); padding-left: 4px; line-height: 28px; }
+.tl-lane { position: relative; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 39px, var(--border) 39px, var(--border) 40px); }
+.tl-grid-line { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--border); opacity: .5; }
+.tl-block {
+  position: absolute; left: 56px; right: 12px; border-radius: 7px; padding: 6px 10px 6px 14px; color: #101114; font-size: 12px; font-weight: 500;
+  cursor: grab; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,.2); user-select: none; transition: box-shadow .15s;
+  border-left: 3px solid rgba(0,0,0,.25);
+}
+.tl-block:hover { box-shadow: 0 4px 14px rgba(0,0,0,.3); }
+.tl-block.overlap { outline: 2px solid var(--warning); outline-offset: -2px; }
+.tl-block.done { opacity: .55; }
+.tl-block .tl-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tl-block .tl-time { font-size: 10.5px; opacity: .8; }
+.tl-edge { position: absolute; left: 0; right: 0; height: 6px; cursor: ns-resize; }
+.tl-edge.top { top: -2px; }
+.tl-edge.bottom { bottom: -2px; }
+.tl-block:active { cursor: grabbing; }
+.tl-ghost { position: absolute; left: 56px; right: 12px; border: 1.5px dashed var(--primary); border-radius: 7px; background: var(--primary-soft); pointer-events: none; display: none; }
+.tl-warn { color: var(--warning); font-size: 12px; display: flex; align-items: center; gap: 6px; }
+.tl-hour-label { position: absolute; left: 8px; font-size: 11px; color: var(--text-2); transform: translateY(-50%); }
+.tl-now { position: absolute; left: 50px; right: 0; height: 2px; background: var(--danger); z-index: 3; }
+.tl-now::before { content: ""; position: absolute; left: -5px; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--danger); }
+
+/* Calendar */
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.cal-head { text-align: center; font-size: 11px; color: var(--text-2); padding: 4px; font-weight: 500; }
+.cal-day { aspect-ratio: 1.15; border: 1px solid var(--border); border-radius: 8px; padding: 6px; display: flex; flex-direction: column; justify-content: space-between; text-align: left; background: var(--surface); transition: border-color .15s; min-height: 56px; }
+.cal-day:hover { border-color: var(--primary); }
+.cal-day.other { opacity: .35; }
+.cal-day.active { background: var(--primary-soft); border-color: transparent; }
+.cal-day.today .cal-num { color: var(--primary); font-weight: 700; }
+.cal-num { font-size: 12px; }
+.cal-dur { font-size: 10.5px; color: var(--primary); font-weight: 500; }
+.heat { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+
+.streak-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(10px, 1fr)); gap: 3px; }
+.streak-cell { aspect-ratio: 1; border-radius: 3px; background: var(--surface-2); border: 1px solid var(--border); }
+.streak-cell.on { background: var(--success); border-color: var(--success); }
+
+.leader-row { display: grid; grid-template-columns: 44px 1fr 120px 90px; gap: 12px; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+.leader-row:last-child { border-bottom: none; }
+.leader-row.me { background: var(--primary-soft); }
+.rank { font-weight: 600; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.rank.top { color: var(--warning); }
+.avatar { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 600; color: #101114; flex-shrink: 0; }
+.tag-sim { font-size: 10px; color: var(--text-2); border: 1px dashed var(--border); padding: 1px 6px; border-radius: 6px; margin-left: 6px; }
+
+.timer-display { font-size: 56px; font-weight: 300; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; text-align: center; padding: 18px 0; }
+.timer-state { text-align: center; color: var(--text-2); font-size: 12px; }
+
+.switch { position: relative; width: 38px; height: 22px; flex-shrink: 0; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.switch span { position: absolute; inset: 0; background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; cursor: pointer; transition: .2s; }
+.switch span::before { content: ""; position: absolute; width: 16px; height: 16px; left: 2px; top: 2px; background: var(--text-2); border-radius: 50%; transition: .2s; }
+.switch input:checked + span { background: var(--primary); border-color: var(--primary); }
+.switch input:checked + span::before { transform: translateX(16px); background: #fff; }
+
+.setting-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 13px 0; border-bottom: 1px solid var(--border); }
+.setting-row:last-child { border-bottom: none; }
+.setting-row .input { width: 150px; }
+
+.drop-zone { border: 1.5px dashed var(--border); border-radius: 10px; padding: 28px; text-align: center; color: var(--text-2); transition: all .15s; }
+.drop-zone:hover { border-color: var(--primary); color: var(--text); }
+
+.hint-kbd { font-size: 11px; color: var(--text-2); border: 1px solid var(--border); border-radius: 5px; padding: 0 5px; font-family: ui-monospace, monospace; }
+
+.section-sep { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-2); margin: 18px 0 8px; font-weight: 600; }
+
+/* Responsive */
+@media (max-width: 900px) {
+  .g-4 { grid-template-columns: repeat(2, 1fr); }
+  .g-3 { grid-template-columns: 1fr; }
+  .g-2 { grid-template-columns: 1fr; }
+  .page { padding: 22px 18px 90px; }
+  .search .input { width: 170px; }
+  .leader-row { grid-template-columns: 36px minmax(0, 1fr) 70px 84px; gap: 8px; }
+}
+@media (max-width: 640px) {
+  .sidebar { position: fixed; left: 0; top: 0; bottom: 0; box-shadow: var(--shadow); }
+  .sidebar.collapsed { width: 0; padding: 0; border: none; overflow: hidden; }
+  .sidebar.collapsed .sb-top { padding: 0; }
+  .sidebar:not(.collapsed) ~ .main { pointer-events: none; }
+  .form-row { grid-template-columns: 1fr; }
+  .g-4 { grid-template-columns: 1fr 1fr; }
+  .timer-display { font-size: 42px; }
+  .fab { right: 16px; bottom: 16px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-top">
+      <div class="logo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H18"/></svg></div>
+      <div class="brand">soog log</div>
+      <button class="hamburger" id="sbToggle" title="Toggle sidebar" aria-label="Toggle sidebar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+      </button>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="sb-footer">Data stored locally in this browser</div>
+  </aside>
+
+  <main class="main" id="main">
+    <!-- DASHBOARD -->
+    <section class="page" id="page-dashboard">
+      <div class="page-head">
+        <div><div class="page-title">Dashboard</div><div class="page-sub" id="dashDate"></div></div>
+        <div class="row"><button class="btn" data-action="log-session">Log session</button><button class="btn btn-primary" data-action="start-timer">Start timer</button></div>
+      </div>
+      <div class="grid g-4">
+        <div class="card"><div class="card-title">Studied today</div><div class="grid g-2" style="gap:10px"><div><div class="stat-val" id="dTotal">0m</div><div class="stat-sub">Study time</div></div><div><div class="stat-val" id="dEff">0m</div><div class="stat-sub">Efficient time</div></div></div><div class="stat-sub" id="dTotalSub" style="margin-top:8px"></div><div style="margin-top:8px" id="dCup"></div></div>
+        <div class="card"><div class="card-title">Daily goal</div><div class="stat-val" id="dGoalVal">0%</div><div class="progress mt" style="margin-top:10px"><div id="dGoalBar" style="width:0"></div></div><div class="stat-sub" id="dGoalSub"></div></div>
+        <div class="card"><div class="card-title">Tasks</div><div class="stat-val"><span id="dDone">0</span><span class="muted" style="font-size:16px"> done</span></div><div class="stat-sub"><span id="dRemain">0</span> remaining today</div></div>
+        <div class="card"><div class="card-title">Streak</div><div class="stat-val" id="dStreak">0</div><div class="stat-sub">consecutive study days</div></div>
+      </div>
+      <div class="grid g-3 mt" style="margin-top:14px">
+        <div class="card" style="grid-column: span 2">
+          <div class="card-title">This week <span class="small" id="weekTotal"></span></div>
+          <div class="bar-chart" id="weekChart"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Upcoming scheduled</div>
+          <div class="stack" id="dUpcoming"></div>
+        </div>
+      </div>
+      <div class="card mt" style="margin-top:14px">
+        <div class="card-title">Recent sessions</div>
+        <div class="stack" id="dRecent"></div>
+      </div>
+    </section>
+
+    <!-- PLANNER -->
+    <section class="page" id="page-planner">
+      <div class="page-head">
+        <div><div class="page-title">Planner</div><div class="page-sub" id="plannerSub"></div></div>
+        <div class="tabs" id="plannerTabs">
+          <button class="tab" data-mode="timeline">Timeline</button>
+          <button class="tab" data-mode="task">Tasks</button>
+          <button class="tab" data-mode="hybrid">Hybrid</button>
+        </div>
+      </div>
+      <div class="row between" style="margin-bottom:14px;flex-wrap:wrap;gap:10px">
+        <div class="row">
+          <button class="btn btn-icon" data-action="prev-day" title="Previous day"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button>
+          <input type="date" class="input" id="plannerDate" style="width:170px">
+          <button class="btn btn-icon" data-action="next-day" title="Next day"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></button>
+          <button class="btn btn-sm" data-action="today">Today</button>
+        </div>
+        <div class="row">
+          <span class="small muted" id="plannerTotals"></span>
+          <button class="btn" data-action="auto-plan" title="Plan this day automatically">Auto-plan day</button>
+          <button class="btn" data-action="accept-plan" title="Keep the planned times as they are">Accept plan</button>
+          <button class="btn btn-primary" data-action="new-task">+ New task</button>
+        </div>
+      </div>
+
+      <div id="modeTimeline">
+        <div class="timeline-wrap">
+          <div class="tl-toolbar">
+            <div class="row small muted">Zoom
+              <button class="btn btn-sm btn-icon" data-action="zoom-out">−</button>
+              <span id="zoomLabel" style="min-width:44px;text-align:center">100%</span>
+              <button class="btn btn-sm btn-icon" data-action="zoom-in">+</button>
+            </div>
+            <div class="row small muted"><span class="hint-kbd">Click</span> empty area to create · drag block to move · drag edges to resize</div>
+          </div>
+          <div class="tl-scroll" id="tlScroll">
+            <div class="tl-body" id="tlBody"></div>
+          </div>
+        </div>
+        <div class="tl-warn mt" id="tlWarnings" style="margin-top:10px"></div>
+      </div>
+
+      <div id="modeTask" style="display:none">
+        <div class="stack" id="taskList"></div>
+      </div>
+
+      <div id="modeHybrid" style="display:none">
+        <div class="stack" id="hybridList"></div>
+      </div>
+    </section>
+
+    <!-- STUDY TRACKER -->
+    <section class="page" id="page-tracker">
+      <div class="page-head">
+        <div><div class="page-title">Study Tracker</div><div class="page-sub">Time sessions by subject, book and topic</div></div>
+        <button class="btn btn-primary" data-action="log-session">+ Manual session</button>
+      </div>
+      <div class="grid g-2">
+        <div class="card">
+          <div class="card-title">Timer</div>
+          <div class="timer-display" id="timerDisplay">00:00:00</div>
+          <div class="timer-state" id="timerState">Not running</div>
+          <div class="field mt" style="margin-top:14px"><label>Subject</label><select class="input" id="timerSubject"></select></div>
+          <div class="form-row">
+            <div class="field"><label>Book</label><select class="input" id="timerBook"></select></div>
+            <div class="field"><label>Topic</label><select class="input" id="timerTopic"></select></div>
+          </div>
+          <div class="field"><label>Link to planner task (optional)</label><select class="input" id="timerTask"></select></div>
+          <div class="row" style="justify-content:center;gap:8px;margin-top:6px">
+            <button class="btn btn-primary" id="timerStart">Start</button>
+            <button class="btn" id="timerPause" disabled>Pause</button>
+            <button class="btn" id="timerResume" disabled>Resume</button>
+            <button class="btn btn-danger" id="timerStop" disabled>Stop & save</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Totals</div>
+          <div class="grid g-2" style="gap:10px">
+            <div><div class="muted small">Today</div><div class="stat-val" id="tToday" style="font-size:20px">0m</div></div>
+            <div><div class="muted small">This week</div><div class="stat-val" id="tWeek" style="font-size:20px">0m</div></div>
+            <div><div class="muted small">This month</div><div class="stat-val" id="tMonth" style="font-size:20px">0m</div></div>
+            <div><div class="muted small">All time</div><div class="stat-val" id="tAll" style="font-size:20px">0m</div></div>
+          </div>
+          <div class="section-sep">By subject</div>
+          <div class="stack" id="bySubject"></div>
+        </div>
+      </div>
+      <div class="card mt" style="margin-top:14px">
+        <div class="between" style="margin-bottom:12px;flex-wrap:wrap;gap:10px">
+          <div class="card-title" style="margin:0">History</div>
+          <div class="row">
+            <div class="search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg><input class="input" id="sessSearch" placeholder="Search sessions"></div>
+            <select class="input" id="sessFilterSubject" style="width:160px"></select>
+          </div>
+        </div>
+        <div id="sessionHistory"></div>
+      </div>
+    </section>
+
+    <!-- LIBRARY -->
+    <section class="page" id="page-library">
+      <div class="page-head">
+        <div><div class="page-title">Library</div><div class="page-sub">Your personal book collection</div></div>
+        <div class="row">
+          <div class="search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg><input class="input" id="bookSearch" placeholder="Search books"></div>
+          <select class="input" id="bookFilterSubject" style="width:160px"></select>
+          <select class="input" id="bookSort" style="width:150px">
+            <option value="title">Sort: Title</option>
+            <option value="author">Sort: Author</option>
+            <option value="progress">Sort: Progress</option>
+            <option value="status">Sort: Status</option>
+          </select>
+          <button class="btn btn-primary" data-action="new-book">+ Add book</button>
+        </div>
+      </div>
+      <div class="grid g-3" id="bookGrid"></div>
+    </section>
+
+    <!-- TOPICS -->
+    <section class="page" id="page-topics">
+      <div class="page-head">
+        <div><div class="page-title">Topics & Chapters</div><div class="page-sub">Subjects → Books → Chapters → Topics</div></div>
+        <div class="row">
+          <div class="search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg><input class="input" id="topicSearch" placeholder="Search"></div>
+          <button class="btn" data-action="new-subject">+ Subject</button>
+          <button class="btn" data-action="new-chapter">+ Chapter</button>
+          <button class="btn btn-primary" data-action="new-topic">+ Topic</button>
+        </div>
+      </div>
+      <div class="grid g-2">
+        <div class="card"><div class="card-title">Structure</div><div class="stack" id="topicTree"></div></div>
+        <div class="card"><div class="card-title">Study time per topic</div><div class="stack" id="topicStats"></div></div>
+      </div>
+    </section>
+
+    <!-- REPORTS -->
+    <section class="page" id="page-reports">
+      <div class="page-head">
+        <div><div class="page-title">Reports</div><div class="page-sub">Streaks, daily reviews and calendar</div></div>
+        <div class="tabs" id="reportTabs">
+          <button class="tab active" data-rtab="streak">Streak</button>
+          <button class="tab" data-rtab="review">Daily review</button>
+          <button class="tab" data-rtab="calendar">Calendar</button>
+        </div>
+      </div>
+      <div id="rtab-streak">
+        <div class="grid g-4">
+          <div class="card"><div class="card-title">Current streak</div><div class="stat-val" id="rCur">0</div><div class="stat-sub">days</div></div>
+          <div class="card"><div class="card-title">Longest streak</div><div class="stat-val" id="rLong">0</div><div class="stat-sub">days</div></div>
+          <div class="card"><div class="card-title">Active days</div><div class="stat-val" id="rActive">0</div><div class="stat-sub">total</div></div>
+          <div class="card"><div class="card-title">Goal days</div><div class="stat-val" id="rGoalDays">0</div><div class="stat-sub">met daily goal</div></div>
+        </div>
+        <div class="card mt" style="margin-top:14px">
+          <div class="card-title">Last 365 days</div>
+          <div class="streak-grid" id="streakGrid"></div>
+        </div>
+      </div>
+      <div id="rtab-review" style="display:none">
+        <div class="row between" style="margin-bottom:14px;flex-wrap:wrap;gap:10px">
+          <div class="row"><button class="btn btn-icon" data-action="rev-prev"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button>
+          <input type="date" class="input" id="reviewDate" style="width:170px"><button class="btn btn-icon" data-action="rev-next"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></button></div>
+        </div>
+        <div class="grid g-4">
+          <div class="card"><div class="card-title">Planned</div><div class="stat-val" id="rvPlanned">0m</div></div>
+          <div class="card"><div class="card-title">Actual</div><div class="stat-val" id="rvActual">0m</div><div class="stat-sub" id="rvEff"></div><div style="margin-top:8px" id="rvCup"></div></div>
+          <div class="card"><div class="card-title">Completed tasks</div><div class="stat-val" id="rvDone">0</div></div>
+          <div class="card"><div class="card-title">Goal completion</div><div class="stat-val" id="rvGoal">0%</div><div class="progress mt" style="margin-top:8px"><div id="rvGoalBar" style="width:0"></div></div></div>
+        </div>
+        <div class="grid g-2 mt" style="margin-top:14px">
+          <div class="card"><div class="card-title">Incomplete tasks</div><div class="stack" id="rvIncomplete"></div></div>
+          <div class="card"><div class="card-title">Sessions</div><div class="stack" id="rvSessions"></div></div>
+        </div>
+        <div class="card mt" style="margin-top:14px">
+          <div class="card-title">Daily reflection</div>
+          <textarea class="input" id="reviewNotes" rows="5" placeholder="What went well? What would you change tomorrow?"></textarea>
+          <div class="row" style="justify-content:flex-end;margin-top:10px"><span class="small muted" id="reviewSaved"></span><button class="btn btn-primary" data-action="save-review">Save reflection</button></div>
+        </div>
+      </div>
+      <div id="rtab-calendar" style="display:none">
+        <div class="card">
+          <div class="between" style="margin-bottom:14px">
+            <button class="btn btn-icon" data-action="cal-prev"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button>
+            <div class="modal-title" id="calTitle"></div>
+            <button class="btn btn-icon" data-action="cal-next"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></button>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEAGUE -->
+    <section class="page" id="page-league">
+      <div class="page-head">
+        <div><div class="page-title">Study League</div><div class="page-sub">Fictional demonstration accounts. Simulated hours are not your real statistics.</div></div>
+        <div class="row">
+        <button class="btn" id="leagueLayoutBtn" title="Switch layout">Card view</button>
+        <div class="tabs" id="leagueTabs">
+          <button class="tab active" data-period="daily">Daily</button>
+          <button class="tab" data-period="weekly">Weekly</button>
+          <button class="tab" data-period="monthly">Monthly</button>
+        </div>
+        </div>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden" id="leagueTableWrap">
+        <div id="leaderBoard"></div>
+      </div>
+      <div id="leagueCards" class="grid g-4" style="display:none"></div>
+      <div class="small muted mt" style="margin-top:10px" id="leagueNote"></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="page" id="page-settings">
+      <div class="page-head"><div><div class="page-title">Settings</div><div class="page-sub">Preferences are saved automatically</div></div></div>
+      <div class="grid g-2">
+        <div class="card">
+          <div class="card-title">Appearance & goals</div>
+          <div class="setting-row"><div><div>Theme</div><div class="small muted">Dark or light mode</div></div>
+            <select class="input" id="setTheme"><option value="dark">Dark</option><option value="light">Light</option></select></div>
+          <div class="setting-row"><div><div>Daily goal (hours)</div><div class="small muted">Target study time per day</div></div>
+            <input type="number" class="input" id="setDailyGoal" min="0.5" max="16" step="0.5"></div>
+          <div class="setting-row"><div><div>Weekly goal (hours)</div><div class="small muted">Target study time per week</div></div>
+            <input type="number" class="input" id="setWeeklyGoal" min="1" max="112" step="1"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Timer & planner</div>
+          <div class="setting-row"><div><div>Default planner mode</div></div>
+            <select class="input" id="setPlannerMode"><option value="timeline">Timeline</option><option value="task">Tasks</option><option value="hybrid">Hybrid</option></select></div>
+          <div class="setting-row"><div><div>Timeline hour height (px)</div><div class="small muted">Base zoom level</div></div>
+            <input type="number" class="input" id="setHourPx" min="30" max="120" step="5"></div>
+          <div class="setting-row"><div><div>Auto-fill task duration (min)</div><div class="small muted">Default for new tasks</div></div>
+            <input type="number" class="input" id="setDefDur" min="5" max="480" step="5"></div>
+          <div class="setting-row"><div><div>Remember sidebar</div></div>
+            <label class="switch"><input type="checkbox" id="setRememberSb"><span></span></label></div>
+        </div>
+        <div class="card" style="grid-column: span 2">
+          <div class="card-title">Data management</div>
+          <div class="setting-row"><div><div>Reset all data</div><div class="small muted">Permanently erase everything stored in this browser. Export a backup first.</div></div>
+            <button class="btn btn-danger" data-action="reset-all">Erase data</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BACKUP -->
+    <section class="page" id="page-backup">
+      <div class="page-head"><div><div class="page-title">Backup & Restore</div><div class="page-sub">Your data never leaves this device</div></div></div>
+      <div class="grid g-2">
+        <div class="card">
+          <div class="card-title">Export</div>
+          <p class="muted" style="margin-bottom:14px">Download all tasks, sessions, books, subjects, chapters, topics, reviews, goals and settings as a JSON file.</p>
+          <button class="btn btn-primary" data-action="export">Download backup</button>
+          <div class="small muted mt" id="exportInfo" style="margin-top:12px"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Import</div>
+          <div class="drop-zone" id="dropZone">
+            <div>Choose a StudyFlow backup (.json)</div>
+            <input type="file" id="importFile" accept="application/json,.json" style="margin-top:12px">
+          </div>
+          <div id="importPreview" class="mt" style="margin-top:14px"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Quick Add -->
+<button class="fab" id="fab" aria-label="Quick add" title="Quick add">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+</button>
+<div class="fab-menu" id="fabMenu">
+  <button data-quick="task"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><polyline points="8 12 11 15 16 9"/></svg>Add Task</button>
+  <button data-quick="session"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>Log Study Session</button>
+  <button data-quick="book"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/></svg>Add Book</button>
+  <button data-quick="topic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v4H4zM4 12h16v4H4zM4 20h10"/></svg>Add Topic</button>
+</div>
+
+<div class="overlay" id="overlay"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+<div class="toasts" id="toasts"></div>
+<input type="file" id="hiddenFile" style="display:none">
+
+<script>
+(() => {
+"use strict";
+
+/* ============================================================
+   UTILITIES
+   ============================================================ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : "id-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pad = (n) => String(n).padStart(2, "0");
+const SCHEMA_VERSION = 1;
+const DAY_MS = 86400000;
+
+function dateKey(d = new Date()) {
+  const x = d instanceof Date ? d : new Date(d);
+  return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`;
+}
+function parseKey(k) { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); }
+function addDays(k, n) { const d = parseKey(k); d.setDate(d.getDate() + n); return dateKey(d); }
+function todayKey() { return dateKey(new Date()); }
+function fmtDur(sec) {
+  sec = Math.max(0, Math.round(sec));
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60);
+  if (h && m) return `${h}h ${m}m`;
+  if (h) return `${h}h`;
+  return `${m}m`;
+}
+function fmtHMS(sec) {
+  sec = Math.max(0, Math.floor(sec));
+  return `${pad(Math.floor(sec / 3600))}:${pad(Math.floor((sec % 3600) / 60))}:${pad(sec % 60)}`;
+}
+function minToHHMM(min) { min = Math.round(min); return `${pad(Math.floor(min / 60) % 24)}:${pad(min % 60)}`; }
+function parseHHMM(s) { const [h, m] = String(s).split(":").map(Number); return h * 60 + m; }
+function fmtDate(k) { return parseKey(k).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" }); }
+function fmtTs(ts) { return new Date(ts).toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }); }
+
+const PALETTE = ["#A78BFA", "#86CBA5", "#F0C674", "#E68181", "#7DB7E8", "#F3A6D0", "#C5B3F5", "#9CD9B8"];
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+function toast(msg, type = "") {
+  const el = document.createElement("div");
+  el.className = "toast " + type;
+  el.textContent = msg;
+  $("#toasts").appendChild(el);
+  setTimeout(() => { el.style.transition = "opacity .25s"; el.style.opacity = "0"; setTimeout(() => el.remove(), 260); }, 2600);
+}
+
+/* ============================================================
+   INDEXEDDB LAYER
+   ============================================================ */
+const DB_NAME = "studyflow-db";
+const DB_VERSION = 1;
+const STORES = ["tasks", "studySessions", "books", "subjects", "chapters", "topics", "dailyReviews", "settings", "goals"];
+let db = null;
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    if (!("indexedDB" in window)) return reject(new Error("IndexedDB is not available in this browser."));
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = (e) => {
+      const d = req.result;
+      STORES.forEach(name => {
+        if (!d.objectStoreNames.contains(name)) {
+          const s = d.createObjectStore(name, { keyPath: "id" });
+          if (name === "tasks") { s.createIndex("date", "date"); }
+          if (name === "studySessions") { s.createIndex("date", "date"); s.createIndex("startedAt", "startedAt"); }
+          if (name === "chapters") { s.createIndex("bookId", "bookId"); }
+          if (name === "topics") { s.createIndex("chapterId", "chapterId"); }
+          if (name === "dailyReviews") { s.createIndex("date", "date", { unique: true }); }
+        }
+      });
+    };
+    req.onsuccess = () => { db = req.result; db.onversionchange = () => { db.close(); }; resolve(db); };
+    req.onerror = () => reject(req.error || new Error("Could not open database."));
+    req.onblocked = () => reject(new Error("Database upgrade blocked by another open tab."));
+  });
+}
+function tx(store, mode = "readonly") { return db.transaction(store, mode).objectStore(store); }
+function reqP(r) { return new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+function txDone(t) { return new Promise((res, rej) => { t.oncomplete = () => res(); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error("Transaction aborted")); }); }
+
+const DB = {
+  async all(store) { return reqP(tx(store).getAll()); },
+  async get(store, id) { return reqP(tx(store).get(id)); },
+  async put(store, obj) {
+    if (!obj || !obj.id) throw new Error("Record missing id");
+    const t = db.transaction(store, "readwrite");
+    t.objectStore(store).put(obj);
+    await txDone(t);
+    return obj;
+  },
+  async del(store, id) {
+    const t = db.transaction(store, "readwrite");
+    t.objectStore(store).delete(id);
+    await txDone(t);
+  },
+  async clear(store) {
+    const t = db.transaction(store, "readwrite");
+    t.objectStore(store).clear();
+    await txDone(t);
+  },
+  async bulkPut(store, arr) {
+    const t = db.transaction(store, "readwrite");
+    const s = t.objectStore(store);
+    arr.forEach(o => s.put(o));
+    await txDone(t);
+  },
+  async getByIndex(store, idx, val) { return reqP(tx(store).index(idx).getAll(val)); }
+};
+
+/* ============================================================
+   STATE (cache mirrored from IndexedDB; IndexedDB is source of truth)
+   ============================================================ */
+const S = {
+  tasks: [], studySessions: [], books: [], subjects: [], chapters: [], topics: [],
+  dailyReviews: [], settings: {}, goals: [],
+  learning: { start: {}, ratio: {} },
+  timer: null,           // { status:'running'|'paused', startedAt, accumulated, subjectId, bookId, topicId, taskId }
+  ui: { plannerMode: "timeline", plannerDate: todayKey(), zoom: 1, reportTab: "streak", calMonth: null, reviewDate: todayKey(), leaguePeriod: "daily", rtab: "streak" }
+};
+
+const DEFAULT_SETTINGS = {
+  id: "prefs", theme: "dark", dailyGoalHours: 4, weeklyGoalHours: 25,
+  plannerMode: "timeline", hourPx: 60, defaultTaskDuration: 30,
+  sidebarCollapsed: false, rememberSidebar: true
+};
+
+async function loadAll() {
+  S.tasks = await DB.all("tasks");
+  S.studySessions = await DB.all("studySessions");
+  S.books = await DB.all("books");
+  S.subjects = await DB.all("subjects");
+  S.chapters = await DB.all("chapters");
+  S.topics = await DB.all("topics");
+  S.dailyReviews = await DB.all("dailyReviews");
+  S.goals = await DB.all("goals");
+  const prefs = await DB.get("settings", "prefs");
+  S.settings = Object.assign({}, DEFAULT_SETTINGS, prefs || {});
+  const timer = await DB.get("settings", "timerState");
+  S.timer = timer ? timer.value : null;
+}
+
+async function saveSettings() {
+  await DB.put("settings", Object.assign({}, S.settings, { id: "prefs" }));
+}
+
+/* Storage of timer state: persisted so it survives refresh */
+async function persistTimer() {
+  await DB.put("settings", { id: "timerState", value: S.timer });
+}
+
+/* ============================================================
+   DERIVED DATA HELPERS
+   ============================================================ */
+const sessionsOn = (k) => S.studySessions.filter(s => s.date === k);
+const tasksOn = (k) => S.tasks.filter(t => t.date === k);
+const secOfSessions = (arr) => arr.reduce((a, s) => a + (s.durationSec || 0), 0);
+const subjectById = (id) => S.subjects.find(s => s.id === id);
+const bookById = (id) => S.books.find(b => b.id === id);
+const chapterById = (id) => S.chapters.find(c => c.id === id);
+const topicById = (id) => S.topics.find(t => t.id === id);
+const taskById = (id) => S.tasks.find(t => t.id === id);
+const colorFor = (id) => { const s = subjectById(id); return s?.color || "#A78BFA"; };
+
+function studyDaysSet() {
+  const set = new Set();
+  S.studySessions.forEach(s => { if ((s.durationSec || 0) > 0) set.add(s.date); });
+  return set;
+}
+function computeStreaks() {
+  const days = studyDaysSet();
+  const sorted = Array.from(days).sort();
+  let longest = 0, run = 0, prev = null;
+  sorted.forEach(k => {
+    if (prev && dateKey(new Date(parseKey(prev).getTime() + DAY_MS)) === k) run++;
+    else run = 1;
+    longest = Math.max(longest, run);
+    prev = k;
+  });
+  // current streak: count back from today (or yesterday if today not yet studied)
+  let cur = 0;
+  let cursor = todayKey();
+  if (!days.has(cursor)) cursor = addDays(cursor, -1);
+  while (days.has(cursor)) { cur++; cursor = addDays(cursor, -1); }
+  return { current: cur, longest, active: days.size, days };
+}
+
+/* ============================================================
+   SIDEBAR & NAVIGATION
+   ============================================================ */
+const PAGES = [
+  { id: "dashboard", label: "Dashboard", icon: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>' },
+  { id: "planner", label: "Planner", icon: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/>' },
+  { id: "tracker", label: "Study Tracker", icon: '<circle cx="12" cy="13" r="8"/><polyline points="12 9 12 13 15 15"/><path d="M9 2h6"/>' },
+  { id: "library", label: "Library", icon: '<path d="M4 19.5V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H18"/>' },
+  { id: "topics", label: "Topics", icon: '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>' },
+  { id: "reports", label: "Reports", icon: '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>' },
+  { id: "league", label: "League", icon: '<path d="M6 9H3V5h3M18 9h3V5h-3"/><path d="M6 4h12v5a6 6 0 0 1-12 0z"/><path d="M9 21h6M12 15v6"/>' },
+  { id: "settings", label: "Settings", icon: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>' },
+  { id: "backup", label: "Backup & Restore", icon: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>' }
+];
+
+let currentPage = "dashboard";
+function buildNav() {
+  $("#nav").innerHTML = PAGES.map(p => `
+    <button class="nav-item" data-page="${p.id}">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p.icon}</svg>
+      <span class="nav-label">${p.label}</span>
+      <span class="tooltip">${p.label}</span>
+    </button>`).join("");
+}
+function showPage(id) {
+  if (!PAGES.some(p => p.id === id)) id = "dashboard";
+  currentPage = id;
+  $$(".page").forEach(p => p.classList.toggle("active", p.id === "page-" + id));
+  $$(".nav-item").forEach(n => n.classList.toggle("active", n.dataset.page === id));
+  $("#main").scrollTop = 0;
+  location.hash = id;
+  try { localStorage.setItem('sf-last-page', id); } catch {}
+  renderPage(id);
+}
+function applySidebar() {
+  const sb = $("#sidebar");
+  sb.classList.toggle("collapsed", !!S.settings.sidebarCollapsed);
+  if (window.innerWidth <= 640) sb.classList.toggle("collapsed", true);
+}
+function toggleSidebar() {
+  S.settings.sidebarCollapsed = !S.settings.sidebarCollapsed;
+  applySidebar();
+  if (S.settings.rememberSidebar) saveSettings();
+  if (window.innerWidth <= 640 && !S.settings.sidebarCollapsed) {
+    // mobile overlay: close other content interaction after selection handled by nav
+  }
+}
+
+function applyTheme() {
+  document.documentElement.setAttribute("data-theme", S.settings.theme === "light" ? "light" : "dark");
+}
+
+/* ============================================================
+   MODAL & CONFIRM
+   ============================================================ */
+function openModal(html, onMount) {
+  $("#modal").innerHTML = html;
+  $("#overlay").classList.add("open");
+  if (onMount) onMount($("#modal"));
+  const first = $("#modal input, #modal select, #modal textarea");
+  if (first) setTimeout(() => first.focus(), 30);
+}
+function closeModal() { $("#overlay").classList.remove("open"); $("#modal").innerHTML = ""; }
+function confirmDialog(title, message, confirmLabel = "Delete") {
+  return new Promise(resolve => {
+    openModal(`
+      <div class="modal-head"><div class="modal-title">${esc(title)}</div></div>
+      <div class="modal-body"><p class="muted">${message}</p></div>
+      <div class="modal-foot">
+        <button class="btn" data-cancel>Cancel</button>
+        <button class="btn btn-danger" data-ok style="background:var(--danger);color:#fff;border-color:var(--danger)">${esc(confirmLabel)}</button>
+      </div>`, (m) => {
+      m.querySelector("[data-ok]").onclick = () => { closeModal(); resolve(true); };
+      m.querySelector("[data-cancel]").onclick = () => { closeModal(); resolve(false); };
+    });
+    $("#overlay").onclick = (e) => { if (e.target.id === "overlay") { closeModal(); resolve(false); } };
+  });
+}
+function formModal({ title, fields, submitLabel = "Save", onSubmit }) {
+  const body = fields.map(f => renderField(f)).join("");
+  openModal(`
+    <div class="modal-head"><div class="modal-title">${esc(title)}</div><button class="btn btn-ghost btn-icon" data-close aria-label="Close">✕</button></div>
+    <form class="modal-body" id="formBody" novalidate>${body}</form>
+    <div class="modal-foot">
+      <button class="btn" data-close type="button">Cancel</button>
+      <button class="btn btn-primary" data-submit type="button">${esc(submitLabel)}</button>
+    </div>`, (m) => {
+    const form = m.querySelector("#formBody");
+    m.querySelectorAll("[data-close]").forEach(b => b.onclick = closeModal);
+    const submit = async () => {
+      const values = {};
+      let ok = true;
+      fields.forEach(f => {
+        const el = form.querySelector(`[name="${f.name}"]`);
+        if (!el) return;
+        let v = f.type === "checkbox" ? el.checked : el.value;
+        if (f.type === "number") v = v === "" ? "" : Number(v);
+        values[f.name] = v;
+        const errEl = form.querySelector(`[data-err="${f.name}"]`);
+        let msg = "";
+        if (f.required && (v === "" || v === null || v === undefined)) msg = `${f.label} is required.`;
+        else if (f.type === "number" && v !== "" && f.min !== undefined && v < f.min) msg = `${f.label} must be at least ${f.min}.`;
+        else if (f.type === "number" && v !== "" && f.max !== undefined && v > f.max) msg = `${f.label} must be at most ${f.max}.`;
+        if (f.validate && !msg) msg = f.validate(v, values) || "";
+        el.classList.toggle("err", !!msg);
+        if (errEl) errEl.textContent = msg;
+        if (msg) ok = false;
+      });
+      if (!ok) { toast("Please fix the highlighted fields.", "error"); return; }
+      try {
+        await onSubmit(values);
+        closeModal();
+      } catch (err) {
+        toast(err.message || "Could not save.", "error");
+      }
+    };
+    m.querySelector("[data-submit]").onclick = submit;
+    form.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.tagName !== "TEXTAREA") { e.preventDefault(); submit(); } });
+    m.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+    if (fields.some(f => f.onChange)) {
+      fields.forEach(f => { if (f.onChange) form.querySelector(`[name="${f.name}"]`).addEventListener("change", (e) => f.onChange(e.target.value, form)); });
+    }
+  });
+}
+function renderField(f) {
+  const id = "f_" + f.name;
+  let input;
+  if (f.type === "select") {
+    input = `<select class="input" name="${f.name}" id="${id}">${(f.options || []).map(o => `<option value="${esc(o.value)}" ${String(o.value) === String(f.value ?? "") ? "selected" : ""}>${esc(o.label)}</option>`).join("")}</select>`;
+  } else if (f.type === "textarea") {
+    input = `<textarea class="input" name="${f.name}" id="${id}" placeholder="${esc(f.placeholder || "")}">${esc(f.value ?? "")}</textarea>`;
+  } else if (f.type === "checkbox") {
+    input = `<label class="row"><span class="switch"><input type="checkbox" name="${f.name}" ${f.value ? "checked" : ""}><span></span></span><span class="small">${esc(f.checkLabel || "")}</span></label>`;
+  } else {
+    input = `<input class="input" name="${f.name}" id="${id}" type="${f.type || "text"}" value="${esc(f.value ?? "")}" placeholder="${esc(f.placeholder || "")}" ${f.min !== undefined ? `min="${f.min}"` : ""} ${f.max !== undefined ? `max="${f.max}"` : ""} ${f.step ? `step="${f.step}"` : ""}>`;
+  }
+  const row = f.half ? "" : "";
+  return `<div class="field"><label for="${id}">${esc(f.label)}${f.required ? " *" : ""}</label>${input}<div class="err-msg" data-err="${f.name}"></div></div>`;
+}
+function wrapFormRow(fieldsHtml) { return `<div class="form-row">${fieldsHtml}</div>`; }
+
+/* ============================================================
+   DASHBOARD
+   ============================================================ */
+function renderDashboard() {
+  const now = new Date();
+  $("#dashDate").textContent = now.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+  const today = todayKey();
+  const sToday = sessionsOn(today);
+  const totalSec = secOfSessions(sToday);
+  const goalSec = (S.settings.dailyGoalHours || 0) * 3600;
+  const pct = goalSec ? Math.min(100, Math.round(totalSec / goalSec * 100)) : 0;
+  $("#dTotal").textContent = fmtDur(totalSec);
+  $("#dEff").textContent = fmtDur(sToday.reduce((a, s) => a + effSec(s), 0));
+  const todayCup = cupFor(totalSec);
+  $("#dCup").innerHTML = todayCup ? cupBadge(todayCup) : `<span class="small muted">No cup yet. Study more than 1 hour to earn one.</span>`;
+  $("#dTotalSub").textContent = sToday.length ? `${sToday.length} session${sToday.length > 1 ? "s" : ""}` : "No sessions logged yet";
+  $("#dGoalVal").textContent = pct + "%";
+  $("#dGoalBar").style.width = pct + "%";
+  $("#dGoalSub").textContent = `of ${S.settings.dailyGoalHours}h goal`;
+  const tt = tasksOn(today);
+  const done = tt.filter(t => t.completed).length;
+  $("#dDone").textContent = done;
+  $("#dRemain").textContent = tt.length - done;
+  $("#dStreak").textContent = computeStreaks().current;
+
+  // Weekly chart (last 7 days ending today)
+  const days = [];
+  for (let i = 6; i >= 0; i--) days.push(addDays(today, -i));
+  const vals = days.map(d => secOfSessions(sessionsOn(d)));
+  const max = Math.max(3600, ...vals);
+  const wk = vals.reduce((a, b) => a + b, 0);
+  $("#weekTotal").textContent = `Total ${fmtDur(wk)}`;
+  $("#weekChart").innerHTML = days.map((d, i) => {
+    const h = Math.round((vals[i] / max) * 140);
+    return `<div class="bar-col">
+      <div class="bar-value">${vals[i] ? fmtDur(vals[i]) : ""}</div>
+      <div class="bar ${d === today ? "today" : ""}" style="height:${h}px" title="${fmtDate(d)}: ${fmtDur(vals[i])}"></div>
+      <div class="bar-label">${parseKey(d).toLocaleDateString("en-US", { weekday: "short" })}</div>
+    </div>`;
+  }).join("");
+
+  // Upcoming scheduled (timed tasks today after now, plus untimed incomplete)
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+  const upcoming = tt.filter(t => !t.completed && (t.type !== "timed" || t.startMin >= nowMin))
+    .sort((a, b) => (a.startMin ?? 9999) - (b.startMin ?? 9999)).slice(0, 6);
+  $("#dUpcoming").innerHTML = upcoming.length ? upcoming.map(t => `
+    <div class="list-item" style="padding:9px 10px">
+      <span class="dot" style="background:${t.color}"></span>
+      <div class="li-main"><div class="li-title">${esc(t.title)}</div>
+      <div class="li-meta">${t.type === "timed" ? minToHHMM(t.startMin) + " · " : ""}${fmtDur(t.durationMin * 60)}</div></div>
+    </div>`).join("") : emptyHTML("Nothing scheduled", "Add a task to plan your day.");
+
+  const recent = [...S.studySessions].sort((a, b) => (b.startedAt || 0) - (a.startedAt || 0)).slice(0, 5);
+  $("#dRecent").innerHTML = recent.length ? recent.map(sessionRow).join("") : emptyHTML("No sessions yet", "Start the timer or log a session manually.");
+}
+
+function emptyHTML(title, sub) {
+  return `<div class="empty"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><line x1="8" y1="12" x2="16" y2="12"/></svg><div class="empty-title">${esc(title)}</div><div class="small">${esc(sub)}</div></div>`;
+}
+
+function sessionRow(s) {
+  const subj = subjectById(s.subjectId);
+  const book = bookById(s.bookId);
+  const topic = topicById(s.topicId);
+  return `<div class="list-item">
+    <span class="dot" style="background:${subj?.color || "#92939D"}"></span>
+    <div class="li-main">
+      <div class="li-title">${esc(subj?.name || "No subject")}${book ? " · " + esc(book.title) : ""}${topic ? " · " + esc(topic.name) : ""}</div>
+      <div class="li-meta"><span>${esc(fmtDate(s.date))}</span><span>${fmtDur(s.durationSec)}</span>${s.notes ? `<span>${esc(s.notes).slice(0, 60)}</span>` : ""}</div>
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   PLANNER
+   ============================================================ */
+const HOURS = 24;
+function plannerDate() { return S.ui.plannerDate; }
+
+function renderPlanner() {
+  const date = plannerDate();
+  $("#plannerDate").value = date;
+  $$("#plannerTabs .tab").forEach(t => t.classList.toggle("active", t.dataset.mode === S.ui.plannerMode));
+  $("#modeTimeline").style.display = S.ui.plannerMode === "timeline" ? "" : "none";
+  $("#modeTask").style.display = S.ui.plannerMode === "task" ? "" : "none";
+  $("#modeHybrid").style.display = S.ui.plannerMode === "hybrid" ? "" : "none";
+  $("#plannerSub").textContent = fmtDate(date) + (date === todayKey() ? " · Today" : "");
+  const dayTasks = tasksOn(date);
+  const planned = dayTasks.reduce((a, t) => a + (t.durationMin || 0), 0);
+  const doneMin = dayTasks.filter(t => t.completed).reduce((a, t) => a + (t.durationMin || 0), 0);
+  $("#plannerTotals").textContent = `Planned ${fmtDur(planned * 60)} · Done ${fmtDur(doneMin * 60)} · Remaining ${fmtDur((planned - doneMin) * 60)}`;
+  if (S.ui.plannerMode === "timeline") renderTimeline();
+  if (S.ui.plannerMode === "task") renderTaskList();
+  if (S.ui.plannerMode === "hybrid") renderHybrid();
+}
+
+/* ---------- Timeline ---------- */
+function renderTimeline() {
+  const date = plannerDate();
+  const px = Math.round((S.settings.hourPx || 60) * S.ui.zoom);
+  const totalH = HOURS * px;
+  const body = $("#tlBody");
+  body.style.height = (totalH + 28) + "px";
+  body.style.width = "100%";
+  $("#zoomLabel").textContent = Math.round(S.ui.zoom * 100) + "%";
+
+  let html = `<div class="tl-ruler" style="height:28px">`;
+  for (let h = 0; h < HOURS; h++) {
+    html += `<div class="tl-tick" style="left:${56 + 0}px;top:0;height:28px;display:none"></div>`;
+  }
+  html += `</div>`;
+  html += `<div class="tl-lane" id="tlLane" style="height:${totalH}px;margin-top:0;position:relative;margin-left:0">`;
+  for (let h = 0; h < HOURS; h++) {
+    const y = h * px;
+    html += `<div class="tl-hour-label" style="top:${y + 8}px">${pad(h)}:00</div>`;
+    html += `<div class="tl-grid-line" style="left:0;top:${y}px;height:${px}px;width:0"></div>`;
+  }
+  // Scheduled blocks
+  const timed = tasksOn(date).filter(t => t.type === "timed");
+  const untimed = tasksOn(date).filter(t => t.type !== "timed");
+  timed.forEach(t => {
+    const top = (t.startMin / 60) * px;
+    const height = Math.max(22, (t.durationMin / 60) * px);
+    const overlap = timed.some(o => o.id !== t.id && o.startMin < t.startMin + t.durationMin && t.startMin < o.startMin + o.durationMin);
+    html += `<div class="tl-block ${overlap ? "overlap" : ""} ${t.completed ? "done" : ""}" data-tid="${t.id}"
+      style="top:${top}px;height:${height}px;background:${t.color}">
+      <div class="tl-edge top" data-edge="top"></div>
+      <div class="tl-name">${esc(t.title)}</div>
+      <div class="tl-time">${minToHHMM(t.startMin)}–${minToHHMM(t.startMin + t.durationMin)} · ${fmtDur(t.durationMin * 60)}${overlap ? " · ⚠ overlap" : ""}</div>
+      <div class="tl-edge bottom" data-edge="bottom"></div>
+    </div>`;
+  });
+  html += `<div class="tl-ghost" id="tlGhost"></div>`;
+  html += `</div>`;
+  body.innerHTML = html;
+
+  // Now line
+  if (date === todayKey()) {
+    const now = new Date();
+    const y = (now.getHours() * 60 + now.getMinutes()) / 60 * px;
+    const lane = $("#tlLane");
+    const nl = document.createElement("div");
+    nl.className = "tl-now";
+    nl.style.top = y + "px";
+    lane.appendChild(nl);
+  }
+
+  // Untimed (duration-only) tasks: listed below the timeline as a parking list
+  const warnings = [];
+  timed.forEach((a, i) => timed.forEach((b, j) => {
+    if (j > i && a.startMin < b.startMin + b.durationMin && b.startMin < a.startMin + a.durationMin) {
+      warnings.push(`“${esc(a.title)}” overlaps “${esc(b.title)}”`);
+    }
+  }));
+  $("#tlWarnings").innerHTML = warnings.length
+    ? warnings.map(w => `<div>⚠ ${w}</div>`).join("")
+    : (untimed.length ? `<span class="muted">Unscheduled durations: ${untimed.map(t => esc(t.title)).join(", ")}</span>` : `<span class="muted small">No overlapping blocks.</span>`);
+
+  attachTimelineEvents(px);
+}
+
+function attachTimelineEvents(px) {
+  const lane = $("#tlLane");
+  if (!lane) return;
+  // Click empty area -> create task at that time
+  lane.addEventListener("click", (e) => {
+    if (e.target.closest(".tl-block")) return;
+    const rect = lane.getBoundingClientRect();
+    const y = e.clientY - rect.top;
+    let startMin = Math.round(((y / px) * 60) / 15) * 15;
+    startMin = Math.max(0, Math.min(HOURS * 60 - 15, startMin));
+    openTaskForm({ type: "timed", startMin, date: plannerDate() });
+  });
+
+  $$(".tl-block", lane).forEach(block => {
+    const id = block.dataset.tid;
+    const task = taskById(id);
+    if (!task) return;
+    block.addEventListener("dblclick", (e) => { e.stopPropagation(); openTaskForm(task); });
+
+    block.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      const edge = e.target.dataset.edge;
+      e.stopPropagation();
+      e.preventDefault();
+      const startY = e.clientY;
+      const origStart = task.startMin, origDur = task.durationMin;
+      let moved = false;
+      const ghost = $("#tlGhost");
+      block.setPointerCapture(e.pointerId);
+      block.style.transition = "none";
+      const snap = 15;
+      const move = (ev) => {
+        const dy = ev.clientY - startY;
+        if (Math.abs(dy) > 3) moved = true;
+        const dMin = Math.round(((dy / px) * 60) / snap) * snap;
+        let s = origStart, d = origDur;
+        if (!edge) {
+          s = Math.max(0, Math.min(HOURS * 60 - d, origStart + dMin));
+        } else if (edge === "top") {
+          const ns = Math.max(0, Math.min(origStart + origDur - 15, origStart + dMin));
+          d = origDur + (origStart - ns); s = ns;
+        } else {
+          d = Math.max(15, Math.min(HOURS * 60 - origStart, origDur + dMin));
+        }
+        block.style.top = (s / 60 * px) + "px";
+        block.style.height = Math.max(22, d / 60 * px) + "px";
+        block.querySelector(".tl-time").textContent = `${minToHHMM(s)}–${minToHHMM(s + d)} · ${fmtDur(d * 60)}`;
+        block.dataset.pendingStart = s; block.dataset.pendingDur = d;
+        if (ghost) { ghost.style.display = "block"; ghost.style.top = (s / 60 * px) + "px"; ghost.style.height = (d / 60 * px) + "px"; }
+      };
+      const up = async (ev) => {
+        block.removeEventListener("pointermove", move);
+        block.removeEventListener("pointerup", up);
+        block.removeEventListener("pointercancel", up);
+        if (ghost) ghost.style.display = "none";
+        block.style.transition = "";
+        const s = Number(block.dataset.pendingStart ?? origStart);
+        const d = Number(block.dataset.pendingDur ?? origDur);
+        delete block.dataset.pendingStart; delete block.dataset.pendingDur;
+        if (!moved && !edge) return; // click without move -> nothing (dblclick opens edit)
+        if (s !== origStart || d !== origDur) {
+          const wasAuto = task.autoPlaced;
+          task.startMin = s; task.durationMin = d; task.updatedAt = Date.now();
+          if (wasAuto) await learnFromChange(task);
+          await DB.put("tasks", task);
+          toast("Schedule updated");
+          renderPlanner();
+        }
+      };
+      block.addEventListener("pointermove", move);
+      block.addEventListener("pointerup", up);
+      block.addEventListener("pointercancel", up);
+    });
+  });
+
+  $("#tlScroll").addEventListener("wheel", (e) => {
+    if (e.ctrlKey) {
+      e.preventDefault();
+      S.ui.zoom = Math.max(0.5, Math.min(3, S.ui.zoom * (e.deltaY < 0 ? 1.1 : 0.9)));
+      renderTimeline();
+    }
+  }, { passive: false });
+}
+
+/* ---------- Task list (Mode B) ---------- */
+function taskRowHTML(t, draggable = true) {
+  const subj = subjectById(t.subjectId);
+  const book = bookById(t.bookId);
+  const topic = topicById(t.topicId);
+  const prio = { high: "p-high", medium: "p-med", low: "p-low" }[t.priority] || "";
+  const prioLabel = t.priority ? t.priority[0].toUpperCase() + t.priority.slice(1) : "Normal";
+  return `<div class="list-item ${t.completed ? "done" : ""}" data-tid="${t.id}" ${draggable ? 'draggable="true"' : ""}>
+    ${draggable ? '<span class="handle" title="Drag to reorder"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>' : ""}
+    <button class="check ${t.completed ? "on" : ""}" data-toggle="${t.id}" title="Mark complete">${t.completed ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>' : ""}</button>
+    <div class="li-main">
+      <div class="li-title">${esc(t.title)}</div>
+      <div class="li-meta">
+        ${t.type === "timed" ? `<span>${minToHHMM(t.startMin)}–${minToHHMM(t.startMin + t.durationMin)}</span>` : `<span>Duration only</span>`}
+        <span>${fmtDur(t.durationMin * 60)}</span>
+        ${subj ? `<span><span class="dot" style="background:${subj.color};vertical-align:middle"></span> ${esc(subj.name)}</span>` : ""}
+        ${book ? `<span>${esc(book.title)}</span>` : ""}
+        ${topic ? `<span>${esc(topic.name)}</span>` : ""}
+        ${t.notes ? `<span title="${esc(t.notes)}">📝</span>` : ""}
+      </div>
+    </div>
+    <span class="badge ${prio}">${prioLabel}</span>
+    <div class="row" style="gap:2px">
+      <button class="btn btn-ghost btn-icon" data-startlog="${t.id}" title="Log study for this task"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polygon points="10 8 16 12 10 16 10 8"/></svg></button>
+      <button class="btn btn-ghost btn-icon" data-edittask="${t.id}" title="Edit"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
+      <button class="btn btn-ghost btn-icon" data-duptask="${t.id}" title="Duplicate"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+      <button class="btn btn-ghost btn-icon" data-movetask="${t.id}" title="Move to another day"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
+      <button class="btn btn-ghost btn-icon btn-danger" data-deltask="${t.id}" title="Delete"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button>
+    </div>
+  </div>`;
+}
+
+function renderTaskList() {
+  const list = $("#taskList");
+  const tasks = tasksOn(plannerDate()).filter(t => t.type !== "timed").sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  const all = tasksOn(plannerDate());
+  if (!all.length) { list.innerHTML = emptyHTML("No tasks for this day", "Create a task to start planning."); return; }
+  const timedAll = all.filter(t => t.type === "timed");
+  list.innerHTML = tasks.length ? tasks.map(t => taskRowHTML(t, true)).join("") : emptyHTML("No duration-only tasks", "Duration-only tasks appear here.");
+  bindTaskList(list, tasks);
+  // summary strip
+  const est = tasks.concat(timedAll).reduce((a, t) => a + t.durationMin, 0);
+  const done = tasks.concat(timedAll).filter(t => t.completed).reduce((a, t) => a + t.durationMin, 0);
+  list.insertAdjacentHTML("afterbegin", `<div class="card" style="padding:12px 14px"><div class="between small"><span class="muted">Estimated total</span><strong>${fmtDur(est * 60)}</strong></div>
+    <div class="progress mt" style="margin-top:8px"><div style="width:${est ? Math.round(done / est * 100) : 0}%"></div></div>
+    <div class="between small mt" style="margin-top:6px"><span class="muted">Completed ${fmtDur(done * 60)}</span><span class="muted">Remaining ${fmtDur((est - done) * 60)}</span></div></div>`);
+}
+
+function bindTaskList(list, tasks) {
+  bindTaskActions(list);
+  let dragId = null;
+  $$(".list-item[draggable='true']", list).forEach(el => {
+    el.addEventListener("dragstart", (e) => { dragId = el.dataset.tid; el.classList.add("dragging"); e.dataTransfer.effectAllowed = "move"; });
+    el.addEventListener("dragend", () => { el.classList.remove("dragging"); $$(".drop-over", list).forEach(x => x.classList.remove("drop-over")); });
+    el.addEventListener("dragover", (e) => { e.preventDefault(); el.classList.add("drop-over"); });
+    el.addEventListener("dragleave", () => el.classList.remove("drop-over"));
+    el.addEventListener("drop", async (e) => {
+      e.preventDefault();
+      el.classList.remove("drop-over");
+      const targetId = el.dataset.tid;
+      if (!dragId || dragId === targetId) return;
+      const ordered = tasks.slice();
+      const from = ordered.findIndex(t => t.id === dragId);
+      const to = ordered.findIndex(t => t.id === targetId);
+      const [moved] = ordered.splice(from, 1);
+      ordered.splice(to, 0, moved);
+      await Promise.all(ordered.map((t, i) => { t.order = i; return DB.put("tasks", t); }));
+      renderPlanner();
+    });
+  });
+}
+
+function bindTaskActions(root) {
+  root.addEventListener("click", async (e) => {
+    const t = e.target.closest("button");
+    if (!t) return;
+    const id = t.dataset.toggle || t.dataset.edittask || t.dataset.duptask || t.dataset.movetask || t.dataset.deltask || t.dataset.startlog;
+    if (!id) return;
+    const task = taskById(id);
+    if (!task) return;
+    if (t.dataset.toggle) {
+      task.completed = !task.completed; task.updatedAt = Date.now(); await DB.put("tasks", task);
+      renderPlanner(); refreshAll();
+      if (task.completed && task.bookId) askPages(task.bookId, task.pagesPlanned || 0);
+    }
+    else if (t.dataset.edittask) openTaskForm(task);
+    else if (t.dataset.duptask) {
+      const copy = Object.assign({}, task, { id: uid(), completed: false, title: task.title + " (copy)", createdAt: Date.now(), updatedAt: Date.now(), order: (task.order ?? 0) + 0.5 });
+      await DB.put("tasks", copy); S.tasks.push(copy); toast("Task duplicated", "success"); renderPlanner();
+    }
+    else if (t.dataset.movetask) openMoveTask(task);
+    else if (t.dataset.deltask) {
+      const ok = await confirmDialog("Delete task", `Delete “${esc(task.title)}”? Logged study sessions are kept.`);
+      if (ok) { await DB.del("tasks", task.id); S.tasks = S.tasks.filter(x => x.id !== task.id); S.studySessions.forEach(s => { if (s.taskId === task.id) s.taskId = null; }); toast("Task deleted"); refreshAll(); }
+    }
+    else if (t.dataset.startlog) startTimerFor(task);
+  });
+}
+
+/* ---------- Auto-planner with learning ---------- */
+const PLAN_START = 9 * 60, PLAN_END = 21 * 60;
+function prioRank(t) { return { high: 0, medium: 1, low: 2 }[t.priority] ?? 1; }
+
+function findSlot(busy, from, dur) {
+  let s = Math.ceil(from / 15) * 15;
+  for (let guard = 0; guard < 200; guard++) {
+    if (s + dur > PLAN_END) return null;
+    const hit = busy.find(([a, b]) => s < b && a < s + dur);
+    if (!hit) return s;
+    s = Math.ceil(hit[1] / 15) * 15;
+  }
+  return null;
+}
+
+async function autoPlanDay(date) {
+  await makeBookTasks(date);
+  const dayTasks = tasksOn(date);
+  const busy = dayTasks.filter(t => t.type === "timed" && !t.autoPlaced && !t.completed)
+    .map(t => [t.startMin, t.startMin + t.durationMin]);
+  const pending = dayTasks.filter(t => t.fromBook && !t.completed && (t.type !== "timed" || t.autoPlaced))
+    .sort((a, b) => prioRank(a) - prioRank(b) || (a.order ?? 0) - (b.order ?? 0));
+  if (!pending.length) { toast(S.books.length ? "All books are finished or already planned for this day" : "Add a book in the Library first", "error"); return; }
+  const L = S.learning;
+  let unplaced = 0;
+  for (const t of pending) {
+    if (!t.autoPlaced) t.estimateMin = t.durationMin;
+    const est = t.estimateMin || t.durationMin;
+    const k = t.subjectId || "none";
+    const sp = L.start[k];
+    const pref = sp ? sp.sum / sp.n : (t.priority === "high" ? 9 * 60 : PLAN_START);
+    const rr = L.ratio[k];
+    const ratio = rr ? Math.min(1.5, Math.max(0.7, rr.sum / rr.n)) : 1;
+    const dur = Math.max(15, Math.round(est * ratio / 15) * 15);
+    let start = findSlot(busy, Math.max(PLAN_START, pref), dur);
+    if (start === null) start = findSlot(busy, PLAN_START, dur);
+    if (start === null) {
+      unplaced++;
+      if (t.autoPlaced) { t.type = "duration"; t.autoPlaced = false; t.startMin = null; t.durationMin = est; }
+    } else {
+      busy.push([start, start + dur]);
+      t.type = "timed"; t.startMin = start; t.durationMin = dur; t.autoPlaced = true;
+    }
+    t.updatedAt = Date.now();
+    await DB.put("tasks", t);
+  }
+  renderPlanner();
+  toast(unplaced ? `Planned, but ${unplaced} task(s) did not fit before 21:00` : "Day planned. Check it and change anything you want.", unplaced ? "error" : "success");
+}
+
+async function acceptPlan(date) {
+  const list = tasksOn(date).filter(t => t.autoPlaced);
+  for (const t of list) { t.autoPlaced = false; await DB.put("tasks", t); }
+  renderPlanner();
+  toast(list.length ? "Plan accepted" : "Nothing auto-planned on this day");
+}
+
+// Called when the user changes a block the planner placed: remember their choice for this subject
+async function learnFromChange(task) {
+  const k = task.subjectId || "none";
+  const L = S.learning;
+  const sp = L.start[k] || { sum: 0, n: 0 };
+  sp.sum += task.startMin; sp.n += 1; L.start[k] = sp;
+  const est = task.estimateMin || task.durationMin;
+  const rr = L.ratio[k] || { sum: 0, n: 0 };
+  rr.sum += task.durationMin / est; rr.n += 1; L.ratio[k] = rr;
+  task.autoPlaced = false;
+  await DB.put("settings", { id: "learning", value: L });
+}
+
+const MIN_PER_PAGE = 3;
+// Creates one reading task per unfinished book for this day (skips books that already have one)
+async function makeBookTasks(date) {
+  const existing = tasksOn(date);
+  const have = new Set(existing.filter(t => t.fromBook).map(t => t.bookId));
+  let order = existing.length;
+  for (const b of S.books) {
+    if (b.status === "completed" || !b.totalPages || b.pagesRead >= b.totalPages || have.has(b.id)) continue;
+    const pages = Math.min(b.dailyPages || 20, b.totalPages - (b.pagesRead || 0));
+    const est = Math.max(15, Math.round(pages * MIN_PER_PAGE / 5) * 5);
+    const sub = subjectById(b.subjectId);
+    const task = {
+      id: uid(), title: `Read ${pages} pages: ${b.title}`, type: "duration", date,
+      startMin: null, durationMin: est, estimateMin: est,
+      subjectId: b.subjectId || null, bookId: b.id, topicId: null,
+      priority: "medium", color: sub?.color || PALETTE[0], notes: "",
+      completed: false, fromBook: true, pagesPlanned: pages, order: order++,
+      createdAt: Date.now(), updatedAt: Date.now()
+    };
+    await DB.put("tasks", task);
+    S.tasks.push(task);
+  }
+}
+
+// Adds pages read to a book and updates its progress and status
+async function addPages(book, n) {
+  if (!(n > 0)) return;
+  book.pagesRead = Math.min(book.totalPages || Infinity, (book.pagesRead || 0) + n);
+  if (book.totalPages && book.pagesRead >= book.totalPages) book.status = "completed";
+  else if (book.status === "notStarted" || !book.status) book.status = "reading";
+  book.updatedAt = Date.now();
+  await DB.put("books", book);
+  upsert(S.books, book);
+  toast(`+${n} pages · ${book.pagesRead} / ${book.totalPages || "?"}`, "success");
+  refreshAll();
+}
+
+/* ---------- Efficiency & daily cups ---------- */
+const CUPS = [
+  { min: 13 * 3600, name: "Golden Soog cup", color: "#FFD700" },
+  { min: 10 * 3600, name: "Diamond cup", color: "#7DB7E8" },
+  { min: 6 * 3600, name: "Golden cup", color: "#F0C674" },
+  { min: 3 * 3600, name: "Silver cup", color: "#C0C0C0" },
+  { min: 1 * 3600, name: "Bronze cup", color: "#CD7F32" }
+];
+function cupFor(sec) { return CUPS.find(c => sec > c.min) || null; }
+function cupBadge(c) { return `<span class="badge" style="color:${c.color};border-color:${c.color}"><span class="dot" style="background:${c.color}"></span>${c.name}</span>`; }
+// Efficient seconds = real seconds × efficiency. Sessions without a rating count as 100%.
+function effSec(s) { return (s.durationSec || 0) * ((s.efficiency ?? 100) / 100); }
+// Saves the day's cup to storage so the report keeps it (the cup itself is always computed from study hours)
+async function syncCup(date) {
+  const sec = secOfSessions(sessionsOn(date));
+  const cup = cupFor(sec);
+  await DB.put("settings", { id: "cup:" + date, cup: cup ? cup.name : null, seconds: sec, updatedAt: Date.now() });
+}
+function askAfterSession(session) {
+  const book = session.bookId ? bookById(session.bookId) : null;
+  const fields = [{ name: "efficiency", label: "How efficient was this session? (0–100 %)", type: "number", min: 0, max: 100, value: 80, required: true }];
+  if (book) fields.push({ name: "pages", label: `Pages you read from "${book.title}"`, type: "number", min: 0, max: 100000, value: 0 });
+  formModal({
+    title: "After your session",
+    fields,
+    submitLabel: "Save",
+    onSubmit: async (v) => {
+      session.efficiency = Math.max(0, Math.min(100, Number(v.efficiency)));
+      session.updatedAt = Date.now();
+      await DB.put("studySessions", session);
+      upsert(S.studySessions, session);
+      await syncCup(session.date);
+      if (book) await addPages(book, Number(v.pages) || 0);
+      refreshAll();
+    }
+  });
+}
+
+function askPages(bookId, defaultPages = 0) {
+  const b = bookById(bookId);
+  if (!b) return;
+  formModal({
+    title: `Pages read: ${b.title}`,
+    fields: [{ name: "pages", label: "Pages you read", type: "number", min: 0, max: 100000, value: defaultPages }],
+    submitLabel: "Add pages",
+    onSubmit: async (v) => { await addPages(b, Number(v.pages) || 0); }
+  });
+}
+
+function openMoveTask(task) {
+  formModal({
+    title: "Move task to another day",
+    fields: [{ name: "date", label: "Target day", type: "date", value: addDays(plannerDate(), 1), required: true }],
+    submitLabel: "Move",
+    onSubmit: async (v) => {
+      task.date = v.date; task.updatedAt = Date.now();
+      if (task.type === "timed") task.type = "duration"; // unscheduled on new day
+      await DB.put("tasks", task); toast("Task moved to " + fmtDate(v.date), "success"); renderPlanner();
+    }
+  });
+}
+
+/* ---------- Hybrid ---------- */
+function renderHybrid() {
+  const list = $("#hybridList");
+  const all = tasksOn(plannerDate()).sort((a, b) => {
+    const ka = a.type === "timed" ? a.startMin : 100000 + (a.order ?? 0);
+    const kb = b.type === "timed" ? b.startMin : 100000 + (b.order ?? 0);
+    return ka - kb;
+  });
+  const timedCount = all.filter(t => t.type === "timed").length;
+  const durCount = all.length - timedCount;
+  const top = `<div class="row small muted" style="margin-bottom:6px"><span>${timedCount} time-specific</span><span>·</span><span>${durCount} duration-only</span></div>`;
+  if (!all.length) { list.innerHTML = emptyHTML("Nothing planned", "Add time-specific or duration-only tasks."); return; }
+  list.innerHTML = top + all.map(t => `
+    <div>
+      ${t.type === "timed" ? `<div class="small muted" style="margin:6px 0 4px">${minToHHMM(t.startMin)}</div>` : `<div class="small muted" style="margin:6px 0 4px">Anytime</div>`}
+      ${taskRowHTML(t, false)}
+    </div>`).join("");
+  bindTaskActions(list);
+}
+
+/* ---------- Task form ---------- */
+function openTaskForm(base = {}) {
+  const editing = !!base.id;
+  const t = editing ? base : {};
+  const defaultType = base.type || "duration";
+  const subjOpts = [{ value: "", label: "None" }].concat(S.subjects.map(s => ({ value: s.id, label: s.name })));
+  const bookOpts = () => [{ value: "", label: "None" }].concat(S.books.filter(b => !t.subjectId || b.subjectId === t.subjectId).map(b => ({ value: b.id, label: b.title })));
+  const topicOpts = () => [{ value: "", label: "None" }].concat(S.topics.map(x => ({ value: x.id, label: x.name })));
+  const startStr = minToHHMM(t.startMin ?? base.startMin ?? 9 * 60);
+  const dur = t.durationMin ?? S.settings.defaultTaskDuration ?? 30;
+  formModal({
+    title: editing ? "Edit task" : "New task",
+    fields: [
+      { name: "title", label: "Title", required: true, value: t.title || "", placeholder: "e.g. Chapter 3 review" },
+      { name: "type", label: "Planning type", type: "select", value: t.type || defaultType, options: [{ value: "duration", label: "Duration only" }, { value: "timed", label: "Time-specific" }] },
+      { name: "date", label: "Date", type: "date", value: t.date || plannerDate(), required: true },
+      { name: "startTime", label: "Start time (HH:MM)", type: "time", value: startStr },
+      { name: "durationMin", label: "Estimated minutes", type: "number", value: dur, min: 5, max: 1440, required: true },
+      { name: "subjectId", label: "Subject", type: "select", value: t.subjectId || "", options: subjOpts },
+      { name: "bookId", label: "Book", type: "select", value: t.bookId || "", options: bookOpts() },
+      { name: "topicId", label: "Topic", type: "select", value: t.topicId || "", options: topicOpts() },
+      { name: "priority", label: "Priority", type: "select", value: t.priority || "medium", options: [{ value: "high", label: "High" }, { value: "medium", label: "Medium" }, { value: "low", label: "Low" }] },
+      { name: "color", label: "Color", type: "select", value: t.color || PALETTE[0], options: PALETTE.map(c => ({ value: c, label: c })) },
+      { name: "notes", label: "Notes", type: "textarea", value: t.notes || "" }
+    ],
+    submitLabel: editing ? "Save changes" : "Create task",
+    onSubmit: async (v) => {
+      const type = v.type;
+      let startMin = null;
+      if (type === "timed") {
+        if (!v.startTime) throw new Error("Start time is required for time-specific tasks.");
+        startMin = parseHHMM(v.startTime);
+      }
+      const rec = Object.assign({}, t, {
+        id: t.id || uid(),
+        title: v.title.trim(),
+        type, date: v.date,
+        startMin: type === "timed" ? startMin : null,
+        durationMin: Number(v.durationMin),
+        subjectId: v.subjectId || null,
+        bookId: v.bookId || null,
+        topicId: v.topicId || null,
+        priority: v.priority,
+        color: v.color,
+        notes: v.notes,
+        completed: t.completed || false,
+        order: t.order ?? tasksOn(v.date).length,
+        createdAt: t.createdAt || Date.now(),
+        updatedAt: Date.now()
+      });
+      if (t.autoPlaced && (rec.startMin !== t.startMin || rec.durationMin !== t.durationMin)) await learnFromChange(rec);
+      await DB.put("tasks", rec);
+      upsert(S.tasks, rec);
+      toast(editing ? "Task updated" : "Task created", "success");
+      if (S.ui.plannerDate !== v.date) S.ui.plannerDate = v.date;
+      refreshAll();
+    }
+  });
+}
+
+/* ============================================================
+   TIMER (timestamp-based, survives refresh)
+   ============================================================ */
+function timerElapsedSec() {
+  if (!S.timer) return 0;
+  const base = S.timer.accumulated || 0;
+  if (S.timer.status === "running") return base + (Date.now() - S.timer.startedAt) / 1000;
+  return base;
+}
+function renderTimer() {
+  const elapsed = timerElapsedSec();
+  $("#timerDisplay").textContent = fmtHMS(elapsed);
+  const st = S.timer?.status;
+  $("#timerState").textContent = st === "running" ? "Recording…" : st === "paused" ? "Paused" : "Not running";
+  $("#timerStart").disabled = !!st;
+  $("#timerPause").disabled = st !== "running";
+  $("#timerResume").disabled = st !== "paused";
+  $("#timerStop").disabled = !st;
+  $("#timerSubject").disabled = !!st;
+  $("#timerBook").disabled = !!st;
+  $("#timerTopic").disabled = !!st;
+  $("#timerTask").disabled = !!st;
+  document.title = st === "running" ? `● ${fmtHMS(elapsed)} · soog log` : "soog log";
+}
+let tickHandle = null;
+function startTick() {
+  if (tickHandle) return;
+  tickHandle = setInterval(() => {
+    if (S.timer?.status === "running") renderTimer();
+  }, 500);
+}
+
+function fillTimerSelects() {
+  const subj = S.subjects;
+  const prevSubj = $("#timerSubject").value;
+  $("#timerSubject").innerHTML = `<option value="">No subject</option>` + subj.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join("");
+  $("#timerSubject").value = prevSubj || (S.timer?.subjectId ?? "");
+  const books = S.books.filter(b => !$("#timerSubject").value || b.subjectId === $("#timerSubject").value);
+  $("#timerBook").innerHTML = `<option value="">No book</option>` + books.map(b => `<option value="${b.id}">${esc(b.title)}</option>`).join("");
+  $("#timerBook").value = S.timer?.bookId ?? "";
+  $("#timerTopic").innerHTML = `<option value="">No topic</option>` + S.topics.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join("");
+  $("#timerTopic").value = S.timer?.topicId ?? "";
+  const todays = tasksOn(todayKey()).filter(t => !t.completed);
+  $("#timerTask").innerHTML = `<option value="">Not linked</option>` + todays.map(t => `<option value="${t.id}">${esc(t.title)}</option>`).join("");
+  $("#timerTask").value = S.timer?.taskId ?? "";
+}
+
+async function timerStart(extra = {}) {
+  if (S.timer) return;
+  S.timer = Object.assign({
+    status: "running", startedAt: Date.now(), accumulated: 0,
+    subjectId: $("#timerSubject").value || null,
+    bookId: $("#timerBook").value || null,
+    topicId: $("#timerTopic").value || null,
+    taskId: $("#timerTask").value || null,
+    sessionStartedAt: Date.now()
+  }, extra);
+  await persistTimer();
+  renderTimer(); startTick();
+  toast("Timer started");
+}
+async function timerPause() {
+  if (!S.timer || S.timer.status !== "running") return;
+  S.timer.accumulated += (Date.now() - S.timer.startedAt) / 1000;
+  S.timer.status = "paused";
+  await persistTimer(); renderTimer();
+}
+async function timerResume() {
+  if (!S.timer || S.timer.status !== "paused") return;
+  S.timer.startedAt = Date.now();
+  S.timer.status = "running";
+  await persistTimer(); renderTimer();
+}
+async function timerStop() {
+  if (!S.timer) return;
+  const total = Math.round(timerElapsedSec());
+  const timer = S.timer;
+  if (total < 5) {
+    S.timer = null; await persistTimer(); renderTimer();
+    toast("Session under 5 seconds was discarded");
+    return;
+  }
+  const session = {
+    id: uid(),
+    date: dateKey(new Date(timer.sessionStartedAt)),
+    subjectId: timer.subjectId, bookId: timer.bookId, topicId: timer.topicId,
+    taskId: timer.taskId || null,
+    durationSec: total,
+    startedAt: timer.sessionStartedAt,
+    endedAt: Date.now(),
+    notes: "",
+    source: "timer",
+    fingerprint: `${timer.sessionStartedAt}`,
+    createdAt: Date.now(), updatedAt: Date.now()
+  };
+  S.timer = null;
+  await persistTimer();
+  await DB.put("studySessions", session);
+  S.studySessions.push(session);
+  if (session.taskId) {
+    const task = taskById(session.taskId);
+    if (task) {
+      const ok = await confirmDialog("Mark task complete?", `Mark “${esc(task.title)}” as completed?`, "Mark complete");
+      if (ok) { task.completed = true; task.updatedAt = Date.now(); await DB.put("tasks", task); }
+    }
+  }
+  toast(`Saved ${fmtDur(total)} session`, "success");
+  askAfterSession(session);
+  refreshAll();
+  renderTimer();
+}
+
+async function startTimerFor(task) {
+  if (S.timer) { toast("A timer is already running", "error"); return showPage("tracker"); }
+  showPage("tracker");
+  $("#timerSubject").value = task.subjectId || "";
+  fillTimerSelects();
+  $("#timerSubject").value = task.subjectId || "";
+  $("#timerBook").value = task.bookId || "";
+  $("#timerTopic").value = task.topicId || "";
+  $("#timerTask").value = task.id;
+  timerStart({ subjectId: task.subjectId || null, bookId: task.bookId || null, topicId: task.topicId || null, taskId: task.id });
+}
+
+/* ============================================================
+   SESSIONS (manual + editing)
+   ============================================================ */
+function openSessionForm(base = {}, prefill = {}) {
+  const editing = !!base.id;
+  const s = editing ? base : prefill;
+  const subjOpts = [{ value: "", label: "None" }].concat(S.subjects.map(x => ({ value: x.id, label: x.name })));
+  const bookOpts = [{ value: "", label: "None" }].concat(S.books.filter(b => !s.subjectId || b.subjectId === s.subjectId).map(b => ({ value: b.id, label: b.title })));
+  const topicOpts = [{ value: "", label: "None" }].concat(S.topics.map(x => ({ value: x.id, label: x.name })));
+  const taskOpts = [{ value: "", label: "Not linked" }].concat(tasksOn(s.date || todayKey()).map(x => ({ value: x.id, label: x.title })));
+  const dur = editing ? Math.round(s.durationSec / 60) : (s.durationMin ?? 30);
+  formModal({
+    title: editing ? "Edit session" : "Log study session",
+    fields: [
+      { name: "date", label: "Date", type: "date", value: s.date || todayKey(), required: true },
+      { name: "durationMin", label: "Duration (minutes)", type: "number", value: dur, min: 1, max: 1440, required: true },
+      { name: "subjectId", label: "Subject", type: "select", value: s.subjectId || "", options: subjOpts },
+      { name: "bookId", label: "Book", type: "select", value: s.bookId || "", options: bookOpts },
+      { name: "topicId", label: "Topic", type: "select", value: s.topicId || "", options: topicOpts },
+      { name: "taskId", label: "Link to planner task", type: "select", value: s.taskId || "", options: taskOpts },
+      { name: "notes", label: "Notes", type: "textarea", value: s.notes || "" },
+      { name: "efficiency", label: "Efficiency of this session (%, optional)", type: "number", min: 0, max: 100, value: s.efficiency ?? "" }
+    ],
+    submitLabel: editing ? "Save changes" : "Save session",
+    onSubmit: async (v) => {
+      const durationSec = Math.round(Number(v.durationMin) * 60);
+      const fp = `${v.date}|${v.subjectId}|${v.bookId}|${v.topicId}|${durationSec}|${v.taskId}`;
+      if (!editing) {
+        const dup = S.studySessions.find(x => x.fingerprint === fp && Date.now() - (x.createdAt || 0) < 120000);
+        if (dup) throw new Error("A near-identical session was just saved. Duplicate prevented.");
+      }
+      const rec = Object.assign({}, s, {
+        id: s.id || uid(),
+        date: v.date, durationSec,
+        subjectId: v.subjectId || null, bookId: v.bookId || null, topicId: v.topicId || null,
+        taskId: v.taskId || null,
+        notes: v.notes,
+        efficiency: v.efficiency === "" ? null : Number(v.efficiency),
+        startedAt: s.startedAt || new Date(v.date + "T09:00:00").getTime(),
+        source: s.source || "manual",
+        fingerprint: fp,
+        createdAt: s.createdAt || Date.now(), updatedAt: Date.now()
+      });
+      await DB.put("studySessions", rec);
+      upsert(S.studySessions, rec);
+      await syncCup(rec.date);
+      toast(editing ? "Session updated" : "Session saved", "success");
+      refreshAll();
+    }
+  });
+}
+
+async function deleteSession(id) {
+  const ok = await confirmDialog("Delete session", "This study session will be permanently removed.");
+  if (!ok) return;
+  const gone = S.studySessions.find(s => s.id === id);
+  await DB.del("studySessions", id);
+  S.studySessions = S.studySessions.filter(s => s.id !== id);
+  if (gone) await syncCup(gone.date);
+  toast("Session deleted"); refreshAll();
+}
+
+function renderTracker() {
+  fillTimerSelects();
+  renderTimer();
+  const today = todayKey();
+  const now = new Date();
+  const weekStart = addDays(today, -((now.getDay() + 6) % 7));
+  const monthStart = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-01`;
+  const sum = (from, to) => S.studySessions.filter(s => s.date >= from && s.date <= to).reduce((a, s) => a + s.durationSec, 0);
+  $("#tToday").textContent = fmtDur(sum(today, today));
+  $("#tWeek").textContent = fmtDur(sum(weekStart, today));
+  $("#tMonth").textContent = fmtDur(sum(monthStart, today));
+  $("#tAll").textContent = fmtDur(S.studySessions.reduce((a, s) => a + s.durationSec, 0));
+
+  // By subject
+  const bySubj = {};
+  S.studySessions.forEach(s => { const k = s.subjectId || "none"; bySubj[k] = (bySubj[k] || 0) + s.durationSec; });
+  const totalAll = S.studySessions.reduce((a, s) => a + s.durationSec, 0) || 1;
+  const rows = Object.entries(bySubj).sort((a, b) => b[1] - a[1]);
+  $("#bySubject").innerHTML = rows.length ? rows.map(([k, v]) => {
+    const sub = subjectById(k);
+    return `<div><div class="between small"><span>${esc(sub?.name || "No subject")}</span><span class="muted">${fmtDur(v)}</span></div>
+      <div class="progress" style="margin-top:4px"><div style="width:${Math.round(v / totalAll * 100)}%;background:${sub?.color || "#92939D"}"></div></div></div>`;
+  }).join("") : emptyHTML("No data", "Track study to see distribution.");
+
+  // Filter & history
+  const fSubj = $("#sessFilterSubject");
+  const prev = fSubj.value;
+  fSubj.innerHTML = `<option value="">All subjects</option>` + S.subjects.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join("");
+  fSubj.value = prev;
+  renderSessionHistory();
+}
+
+function renderSessionHistory() {
+  const q = $("#sessSearch").value.trim().toLowerCase();
+  const subj = $("#sessFilterSubject").value;
+  let list = [...S.studySessions].sort((a, b) => (b.startedAt || 0) - (a.startedAt || 0));
+  if (subj) list = list.filter(s => s.subjectId === subj);
+  if (q) list = list.filter(s => {
+    const text = [subjectById(s.subjectId)?.name, bookById(s.bookId)?.title, topicById(s.topicId)?.name, s.notes, s.date].join(" ").toLowerCase();
+    return text.includes(q);
+  });
+  const el = $("#sessionHistory");
+  if (!list.length) { el.innerHTML = emptyHTML(S.studySessions.length ? "No matching sessions" : "No sessions yet", S.studySessions.length ? "Adjust your search or filter." : "Start the timer or log a session."); return; }
+  const groups = {};
+  list.forEach(s => { (groups[s.date] = groups[s.date] || []).push(s); });
+  el.innerHTML = Object.keys(groups).sort().reverse().map(d => `
+    <div class="section-sep">${esc(fmtDate(d))} · ${fmtDur(secOfSessions(groups[d]))}</div>
+    <div class="stack">${groups[d].map(s => `
+      <div class="list-item">
+        <span class="dot" style="background:${subjectById(s.subjectId)?.color || "#92939D"}"></span>
+        <div class="li-main">
+          <div class="li-title">${esc(subjectById(s.subjectId)?.name || "No subject")}${bookById(s.bookId) ? " · " + esc(bookById(s.bookId).title) : ""}${topicById(s.topicId) ? " · " + esc(topicById(s.topicId).name) : ""}</div>
+          <div class="li-meta"><span>${fmtDur(s.durationSec)}</span>${s.source === "timer" ? "<span>timer</span>" : ""}${taskById(s.taskId) ? `<span>↳ ${esc(taskById(s.taskId).title)}</span>` : ""}${s.notes ? `<span>${esc(s.notes).slice(0, 80)}</span>` : ""}</div>
+        </div>
+        <button class="btn btn-ghost btn-icon" data-esess="${s.id}" title="Edit"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
+        <button class="btn btn-ghost btn-icon btn-danger" data-dsess="${s.id}" title="Delete"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button>
+      </div>`).join("")}</div>`).join("");
+}
+
+/* ============================================================
+   LIBRARY
+   ============================================================ */
+const STATUS_LABEL = { notStarted: "Not Started", reading: "Reading", completed: "Completed" };
+function renderLibrary() {
+  const q = $("#bookSearch").value.trim().toLowerCase();
+  const subjF = $("#bookFilterSubject");
+  const prev = subjF.value;
+  subjF.innerHTML = `<option value="">All subjects</option>` + S.subjects.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join("");
+  subjF.value = prev;
+  let list = S.books.slice();
+  if (subjF.value) list = list.filter(b => b.subjectId === subjF.value);
+  if (q) list = list.filter(b => (b.title + " " + b.author + " " + (b.description || "")).toLowerCase().includes(q));
+  const sort = $("#bookSort").value;
+  const pr = (b) => b.totalPages ? b.pagesRead / b.totalPages : 0;
+  list.sort((a, b) => {
+    if (sort === "author") return (a.author || "").localeCompare(b.author || "");
+    if (sort === "progress") return pr(b) - pr(a);
+    if (sort === "status") return (a.status || "").localeCompare(b.status || "");
+    return a.title.localeCompare(b.title);
+  });
+  const el = $("#bookGrid");
+  if (!S.books.length) { el.innerHTML = `<div class="card" style="grid-column:1/-1">${emptyHTML("Your library is empty", "Add the books you're studying.")}</div>`; return; }
+  if (!list.length) { el.innerHTML = `<div class="card" style="grid-column:1/-1">${emptyHTML("No matching books", "Change the search or filter.")}</div>`; return; }
+  el.innerHTML = list.map(b => {
+    const p = b.totalPages ? Math.min(100, Math.round(b.pagesRead / b.totalPages * 100)) : 0;
+    const subj = subjectById(b.subjectId);
+    const statusCls = b.status === "completed" ? "s-done" : b.status === "reading" ? "s-reading" : "";
+    return `<div class="card" style="display:flex;flex-direction:column;gap:10px">
+      <div class="between"><div style="min-width:0"><div class="li-title" style="white-space:normal;font-size:15px">${esc(b.title)}</div><div class="muted small">${esc(b.author || "Unknown author")}</div></div>
+        <span class="badge ${statusCls}">${STATUS_LABEL[b.status] || "Not Started"}</span></div>
+      <div class="row small muted"><span class="dot" style="background:${subj?.color || "#92939D"}"></span>${esc(subj?.name || "No subject")}</div>
+      <div><div class="between small"><span class="muted">${b.pagesRead} / ${b.totalPages || "?"} pages</span><span>${p}%</span></div>
+        <div class="progress ${b.status === "completed" ? "success" : ""}" style="margin-top:5px"><div style="width:${p}%"></div></div></div>
+      ${b.description ? `<div class="small muted" style="overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">${esc(b.description)}</div>` : ""}
+      <div class="row" style="justify-content:flex-end;margin-top:auto">
+        <button class="btn btn-sm btn-primary" data-logpages="${b.id}">+ Pages</button>
+        <button class="btn btn-sm" data-ebook="${b.id}">Edit</button>
+        <button class="btn btn-sm btn-danger" data-dbook="${b.id}">Delete</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function openBookForm(b = {}) {
+  const editing = !!b.id;
+  const subjOpts = [{ value: "", label: "None" }].concat(S.subjects.map(s => ({ value: s.id, label: s.name })));
+  formModal({
+    title: editing ? "Edit book" : "Add book",
+    fields: [
+      { name: "title", label: "Title", required: true, value: b.title || "" },
+      { name: "author", label: "Author", value: b.author || "" },
+      { name: "subjectId", label: "Subject", type: "select", value: b.subjectId || "", options: subjOpts },
+      { name: "totalPages", label: "Total pages", type: "number", min: 0, max: 100000, value: b.totalPages ?? "" },
+      { name: "pagesRead", label: "Pages completed", type: "number", min: 0, max: 100000, value: b.pagesRead ?? 0,
+        validate: (v, vals) => (vals.totalPages !== "" && v > vals.totalPages) ? "Pages completed cannot exceed total pages." : "" },
+      { name: "status", label: "Reading status", type: "select", value: b.status || "notStarted", options: [
+        { value: "notStarted", label: "Not Started" }, { value: "reading", label: "Reading" }, { value: "completed", label: "Completed" }] },
+      { name: "dailyPages", label: "Planned pages per day", type: "number", min: 1, max: 1000, value: b.dailyPages ?? 20 },
+      { name: "description", label: "Description", type: "textarea", value: b.description || "" },
+      { name: "personalNotes", label: "Personal notes", type: "textarea", value: b.personalNotes || "" }
+    ],
+    submitLabel: editing ? "Save" : "Add book",
+    onSubmit: async (v) => {
+      const rec = Object.assign({}, b, {
+        id: b.id || uid(), title: v.title.trim(), author: v.author.trim(),
+        subjectId: v.subjectId || null,
+        totalPages: v.totalPages === "" ? 0 : Number(v.totalPages),
+        pagesRead: Number(v.pagesRead) || 0,
+        status: v.status, description: v.description, personalNotes: v.personalNotes,
+        dailyPages: Number(v.dailyPages) || 20,
+        createdAt: b.createdAt || Date.now(), updatedAt: Date.now()
+      });
+      if (rec.status === "completed" && rec.totalPages) rec.pagesRead = rec.totalPages;
+      await DB.put("books", rec); upsert(S.books, rec);
+      toast(editing ? "Book updated" : "Book added", "success"); refreshAll();
+    }
+  });
+}
+
+async function deleteBook(id) {
+  const chapters = S.chapters.filter(c => c.bookId === id);
+  const sessions = S.studySessions.filter(s => s.bookId === id);
+  const msg = `This will delete the book${chapters.length ? `, ${chapters.length} chapter(s) and their topics` : ""}. ${sessions.length} linked session(s) will keep their time but lose the book link.`;
+  const ok = await confirmDialog("Delete book", msg);
+  if (!ok) return;
+  const chIds = chapters.map(c => c.id);
+  const topicsToDelete = S.topics.filter(t => chIds.includes(t.chapterId));
+  for (const t of topicsToDelete) await DB.del("topics", t.id);
+  for (const c of chapters) await DB.del("chapters", c.id);
+  await DB.del("books", id);
+  for (const s of sessions) { s.bookId = null; await DB.put("studySessions", s); }
+  S.topics = S.topics.filter(t => !topicsToDelete.includes(t));
+  S.chapters = S.chapters.filter(c => !chapters.includes(c));
+  S.books = S.books.filter(b => b.id !== id);
+  toast("Book deleted"); refreshAll();
+}
+
+/* ============================================================
+   TOPICS & CHAPTERS & SUBJECTS
+   ============================================================ */
+function renderTopics() {
+  const q = $("#topicSearch").value.trim().toLowerCase();
+  const tree = $("#topicTree");
+  if (!S.subjects.length) { tree.innerHTML = emptyHTML("No subjects yet", "Create a subject to begin organizing materials."); $("#topicStats").innerHTML = ""; return; }
+  const matchesQ = (text) => !q || text.toLowerCase().includes(q);
+  tree.innerHTML = S.subjects.map(sub => {
+    const books = S.books.filter(b => b.subjectId === sub.id);
+    const subMatch = matchesQ(sub.name);
+    const bookBlocks = books.map(b => {
+      const chs = S.chapters.filter(c => c.bookId === b.id);
+      const chBlocks = chs.map(c => {
+        const tps = S.topics.filter(t => t.chapterId === c.id && (matchesQ(t.name) || matchesQ(c.name) || subMatch || matchesQ(b.title)));
+        if (q && !tps.length && !matchesQ(c.name) && !matchesQ(b.title) && !subMatch) return "";
+        return `<div style="margin-left:14px;margin-top:6px">
+          <div class="between"><div class="small"><strong>${esc(c.name)}</strong></div>
+            <div class="row" style="gap:2px"><button class="btn btn-ghost btn-sm" data-ech="${c.id}">Edit</button><button class="btn btn-ghost btn-sm btn-danger" data-dch="${c.id}">Delete</button></div></div>
+          ${tps.map(t => `<div class="between" style="margin-left:14px;padding:3px 0;font-size:13px">
+            <span>· ${esc(t.name)} <span class="muted small">${fmtDur(secOfSessions(S.studySessions.filter(s => s.topicId === t.id)))}</span></span>
+            <div class="row" style="gap:2px"><button class="btn btn-ghost btn-sm" data-etopic="${t.id}">Edit</button><button class="btn btn-ghost btn-sm btn-danger" data-dtopic="${t.id}">Delete</button></div></div>`).join("")}
+        </div>`;
+      }).join("");
+      if (q && !chBlocks.trim() && !matchesQ(b.title) && !subMatch) return "";
+      return `<div style="margin-top:8px;padding-left:4px">
+        <div class="between"><div><span class="small muted">Book</span> <strong>${esc(b.title)}</strong></div>
+          <div class="row" style="gap:2px"><button class="btn btn-ghost btn-sm" data-addch="${b.id}">+ Chapter</button></div></div>
+        ${chBlocks || '<div class="small muted" style="margin-left:14px">No chapters</div>'}
+      </div>`;
+    }).join("");
+    if (q && !subMatch && !bookBlocks.trim()) return "";
+    return `<div style="border:1px solid var(--border);border-radius:9px;padding:12px;margin-bottom:10px">
+      <div class="between"><div class="row"><span class="dot" style="background:${sub.color}"></span><strong>${esc(sub.name)}</strong></div>
+        <div class="row" style="gap:2px"><button class="btn btn-ghost btn-sm" data-esub="${sub.id}">Edit</button><button class="btn btn-ghost btn-sm btn-danger" data-dsub="${sub.id}">Delete</button></div></div>
+      ${bookBlocks || '<div class="small muted" style="margin-top:6px">No books in this subject. Add one from the Library.</div>'}
+    </div>`;
+  }).join("") || emptyHTML("No matches", "Try a different search term.");
+
+  // Stats per topic
+  const stats = S.topics.map(t => ({ t, sec: secOfSessions(S.studySessions.filter(s => s.topicId === t.id)) }))
+    .filter(x => !q || x.t.name.toLowerCase().includes(q))
+    .sort((a, b) => b.sec - a.sec);
+  const maxSec = Math.max(1, ...stats.map(x => x.sec));
+  $("#topicStats").innerHTML = stats.length ? stats.map(x => `
+    <div><div class="between small"><span>${esc(x.t.name)}</span><span class="muted">${fmtDur(x.sec)}</span></div>
+    <div class="progress" style="margin-top:4px"><div style="width:${Math.round(x.sec / maxSec * 100)}%"></div></div></div>`).join("")
+    : emptyHTML("No topics yet", "Create topics and link sessions to them.");
+}
+
+function openSubjectForm(sub = {}) {
+  const editing = !!sub.id;
+  formModal({
+    title: editing ? "Edit subject" : "New subject",
+    fields: [
+      { name: "name", label: "Name", required: true, value: sub.name || "" },
+      { name: "color", label: "Color", type: "select", value: sub.color || PALETTE[S.subjects.length % PALETTE.length], options: PALETTE.map(c => ({ value: c, label: c })) }
+    ],
+    submitLabel: editing ? "Save" : "Create",
+    onSubmit: async (v) => {
+      const dup = S.subjects.find(s => s.name.toLowerCase() === v.name.trim().toLowerCase() && s.id !== sub.id);
+      if (dup) throw new Error("A subject with this name already exists.");
+      const rec = Object.assign({}, sub, { id: sub.id || uid(), name: v.name.trim(), color: v.color, createdAt: sub.createdAt || Date.now() });
+      await DB.put("subjects", rec); upsert(S.subjects, rec);
+      toast("Subject saved", "success"); refreshAll();
+    }
+  });
+}
+function openChapterForm(ch = {}, bookId = null) {
+  const editing = !!ch.id;
+  const bookOpts = S.books.map(b => ({ value: b.id, label: b.title }));
+  if (!bookOpts.length) { toast("Add a book in the Library first", "error"); return; }
+  formModal({
+    title: editing ? "Edit chapter" : "New chapter",
+    fields: [
+      { name: "bookId", label: "Book", type: "select", value: ch.bookId || bookId || bookOpts[0].value, options: bookOpts, required: true },
+      { name: "name", label: "Chapter name", required: true, value: ch.name || "" },
+      { name: "order", label: "Order", type: "number", min: 0, max: 9999, value: ch.order ?? S.chapters.length }
+    ],
+    submitLabel: editing ? "Save" : "Create",
+    onSubmit: async (v) => {
+      const rec = Object.assign({}, ch, { id: ch.id || uid(), bookId: v.bookId, name: v.name.trim(), order: Number(v.order) || 0, createdAt: ch.createdAt || Date.now() });
+      await DB.put("chapters", rec); upsert(S.chapters, rec);
+      toast("Chapter saved", "success"); refreshAll();
+    }
+  });
+}
+function openTopicForm(tp = {}) {
+  const editing = !!tp.id;
+  const chOpts = S.chapters.map(c => ({ value: c.id, label: `${bookById(c.bookId)?.title || "?"} — ${c.name}` }));
+  if (!chOpts.length) { toast("Create a chapter first", "error"); return; }
+  formModal({
+    title: editing ? "Edit topic" : "New topic",
+    fields: [
+      { name: "chapterId", label: "Chapter", type: "select", value: tp.chapterId || chOpts[0].value, options: chOpts, required: true },
+      { name: "name", label: "Topic name", required: true, value: tp.name || "" },
+      { name: "notes", label: "Notes", type: "textarea", value: tp.notes || "" }
+    ],
+    submitLabel: editing ? "Save" : "Create",
+    onSubmit: async (v) => {
+      const rec = Object.assign({}, tp, { id: tp.id || uid(), chapterId: v.chapterId, name: v.name.trim(), notes: v.notes, createdAt: tp.createdAt || Date.now() });
+      await DB.put("topics", rec); upsert(S.topics, rec);
+      toast("Topic saved", "success"); refreshAll();
+    }
+  });
+}
+
+async function deleteSubjectSafe(id) {
+  const books = S.books.filter(b => b.subjectId === id).length;
+  const tasks = S.tasks.filter(t => t.subjectId === id).length;
+  const sess = S.studySessions.filter(s => s.subjectId === id).length;
+  if (books || tasks || sess) { toast(`Cannot delete: ${books} book(s), ${tasks} task(s), ${sess} session(s) still use this subject.`, "error"); return; }
+  const ok = await confirmDialog("Delete subject", "Delete this subject?");
+  if (!ok) return;
+  await DB.del("subjects", id); S.subjects = S.subjects.filter(s => s.id !== id); toast("Subject deleted"); refreshAll();
+}
+async function deleteChapterSafe(id) {
+  const topics = S.topics.filter(t => t.chapterId === id);
+  const sess = S.studySessions.filter(s => topics.some(t => t.id === s.topicId)).length;
+  const ok = await confirmDialog("Delete chapter", `This chapter has ${topics.length} topic(s)${sess ? ` and ${sess} linked session(s)` : ""}. Topics will be deleted; sessions keep their time without a topic link.`);
+  if (!ok) return;
+  for (const t of topics) { await DB.del("topics", t.id); }
+  for (const s of S.studySessions.filter(s => topics.some(t => t.id === s.topicId))) { s.topicId = null; await DB.put("studySessions", s); }
+  await DB.del("chapters", id);
+  S.topics = S.topics.filter(t => !topics.includes(t));
+  S.chapters = S.chapters.filter(c => c.id !== id);
+  toast("Chapter deleted"); refreshAll();
+}
+async function deleteTopicSafe(id) {
+  const sess = S.studySessions.filter(s => s.topicId === id).length;
+  const ok = await confirmDialog("Delete topic", sess ? `${sess} session(s) are linked to this topic. They will keep their time but lose the topic link.` : "Delete this topic?");
+  if (!ok) return;
+  for (const s of S.studySessions.filter(s => s.topicId === id)) { s.topicId = null; await DB.put("studySessions", s); }
+  await DB.del("topics", id);
+  S.topics = S.topics.filter(t => t.id !== id);
+  toast("Topic deleted"); refreshAll();
+}
+
+/* ============================================================
+   REPORTS
+   ============================================================ */
+function renderReports() {
+  const tab = S.ui.reportTab;
+  $$("#reportTabs .tab").forEach(t => t.classList.toggle("active", t.dataset.rtab === tab));
+  $("#rtab-streak").style.display = tab === "streak" ? "" : "none";
+  $("#rtab-review").style.display = tab === "review" ? "" : "none";
+  $("#rtab-calendar").style.display = tab === "calendar" ? "" : "none";
+  if (tab === "streak") renderStreakReport();
+  if (tab === "review") renderDailyReview();
+  if (tab === "calendar") renderCalendar();
+}
+
+function renderStreakReport() {
+  const st = computeStreaks();
+  $("#rCur").textContent = st.current;
+  $("#rLong").textContent = st.longest;
+  $("#rActive").textContent = st.active;
+  const goalSec = (S.settings.dailyGoalHours || 0) * 3600;
+  const goalDays = Object.keys(Object.fromEntries(Array.from(st.days).map(d => [d, 1]))).filter(d => secOfSessions(sessionsOn(d)) >= goalSec).length;
+  $("#rGoalDays").textContent = goalDays;
+  const cells = [];
+  const today = todayKey();
+  for (let i = 364; i >= 0; i--) {
+    const d = addDays(today, -i);
+    cells.push(`<div class="streak-cell ${st.days.has(d) ? "on" : ""}" title="${fmtDate(d)}: ${fmtDur(secOfSessions(sessionsOn(d)))}"></div>`);
+  }
+  $("#streakGrid").innerHTML = cells.join("");
+}
+
+function renderDailyReview() {
+  const date = S.ui.reviewDate;
+  $("#reviewDate").value = date;
+  const planned = tasksOn(date).reduce((a, t) => a + (t.durationMin || 0), 0);
+  const ss = sessionsOn(date);
+  const actual = secOfSessions(ss);
+  const tt = tasksOn(date);
+  const doneT = tt.filter(t => t.completed);
+  const inc = tt.filter(t => !t.completed);
+  $("#rvPlanned").textContent = fmtDur(planned * 60);
+  $("#rvActual").textContent = fmtDur(actual);
+  $("#rvEff").textContent = "Efficient: " + fmtDur(ss.reduce((a, s) => a + effSec(s), 0));
+  const dayCup = cupFor(actual);
+  $("#rvCup").innerHTML = dayCup ? cupBadge(dayCup) : `<span class="small muted">No cup this day</span>`;
+  $("#rvDone").textContent = doneT.length + " / " + tt.length;
+  const goalSec = (S.settings.dailyGoalHours || 0) * 3600;
+  const pct = goalSec ? Math.min(100, Math.round(actual / goalSec * 100)) : 0;
+  $("#rvGoal").textContent = pct + "%";
+  $("#rvGoalBar").style.width = pct + "%";
+  $("#rvIncomplete").innerHTML = inc.length ? inc.map(t => `<div class="list-item" style="padding:9px 10px"><span class="dot" style="background:${t.color}"></span><div class="li-main"><div class="li-title">${esc(t.title)}</div><div class="li-meta">${fmtDur(t.durationMin * 60)}</div></div></div>`).join("") : emptyHTML("All tasks complete", "Nice work.");
+  $("#rvSessions").innerHTML = ss.length ? ss.map(sessionRow).join("") : emptyHTML("No sessions", "No study recorded this day.");
+  const rev = S.dailyReviews.find(r => r.date === date);
+  $("#reviewNotes").value = rev?.notes || "";
+  $("#reviewSaved").textContent = rev ? "Saved " + fmtTs(rev.updatedAt) : "";
+}
+
+async function saveReview() {
+  const date = S.ui.reviewDate;
+  const notes = $("#reviewNotes").value;
+  const existing = S.dailyReviews.find(r => r.date === date);
+  const rec = { id: existing?.id || uid(), date, notes, updatedAt: Date.now(), createdAt: existing?.createdAt || Date.now() };
+  await DB.put("dailyReviews", rec);
+  upsert(S.dailyReviews, rec);
+  $("#reviewSaved").textContent = "Saved " + fmtTs(rec.updatedAt);
+  toast("Reflection saved", "success");
+}
+
+function renderCalendar() {
+  if (!S.ui.calMonth) { const n = new Date(); S.ui.calMonth = { y: n.getFullYear(), m: n.getMonth() }; }
+  const { y, m } = S.ui.calMonth;
+  $("#calTitle").textContent = new Date(y, m, 1).toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  const first = new Date(y, m, 1);
+  const startOffset = first.getDay();
+  const daysInMonth = new Date(y, m + 1, 0).getDate();
+  const today = todayKey();
+  let html = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(d => `<div class="cal-head">${d}</div>`).join("");
+  for (let i = 0; i < startOffset; i++) html += `<div class="cal-day other"></div>`;
+  for (let d = 1; d <= daysInMonth; d++) {
+    const key = `${y}-${pad(m + 1)}-${pad(d)}`;
+    const sec = secOfSessions(sessionsOn(key));
+    html += `<button class="cal-day ${sec ? "active" : ""} ${key === today ? "today" : ""}" data-calday="${key}">
+      <span class="cal-num">${d}</span>
+      <span class="cal-dur">${sec ? fmtDur(sec) : ""}</span></button>`;
+  }
+  $("#calGrid").innerHTML = html;
+}
+
+/* Detailed day view from calendar */
+function openDayDetail(key) {
+  S.ui.reviewDate = key;
+  S.ui.reportTab = "review";
+  renderReports();
+}
+
+/* ============================================================
+   LEAGUE (fictional users, simulated)
+   ============================================================ */
+const LEAGUE_NAMES = [
+  "grand mother soog",
+  "Maple & Margins", "Quill Rider", "Lantern Logic", "Pine Tab", "Kestrel Notes", "Ink Harbor",
+  "Velvet Mindset", "Sable Sprint", "Oakhollow Scholar", "Nimbus Notebook", "Cobalt Cram", "Fjord Flashcards",
+  "Juniper Journal", "Saffron Syllabus", "Orbit Outline", "Quartz Quiz", "Hearth & Highlighter", "Dune Diligence",
+  "Moonlit Mnemonic", "Tangerine Theory", "Cedar Study Club", "Lumen Lattice", "Paper Lantern Lab", "Willow Whiteboard",
+  "Atlas of Ambition", "Ember Essays", "Harbor Hour", "Velour Vector", "Pebble Protocol", "Sparrow Syllabus",
+  "Ivory Index", "Thistle Textbook", "Glacier Grind", "Brisk Biro", "Opal Outline"
+];
+const LEAGUE_PERIODS = { daily: 1, weekly: 7, monthly: 30 };
+
+// Deterministic pseudo-random generator seeded by date+period so values are stable per period but change between periods
+function seededRand(seedStr) {
+  let h = 2166136261;
+  for (let i = 0; i < seedStr.length; i++) { h ^= seedStr.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 10000) / 10000; };
+}
+/* Real user's study hours for the period, taken from stored sessions only */
+function myPeriodSec(period) {
+  const now = new Date();
+  const today = todayKey();
+  let from;
+  if (period === "daily") from = today;
+  else if (period === "weekly") from = addDays(today, -((now.getDay() + 6) % 7));
+  else from = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-01`;
+  return S.studySessions.filter(s => s.date >= from && s.date <= today).reduce((a, s) => a + (s.durationSec || 0), 0);
+}
+
+/* Each fictional user has a fixed daily clock between 6 and 22 (their base).
+   Each day they study base − 0.5 up to base + 2 hours, so the value changes every day
+   but stays the same if you reopen the page on the same day. */
+const FAKE_OTHERS = LEAGUE_NAMES.filter(n => n !== "grand mother soog");
+function fakeCut(name) { return 2 + seededRand("cut|" + name)(); } // 2–3 h taken off each user
+function fakeBase(name) { return 6 + seededRand("base|" + name)() * 8 - fakeCut(name); }
+function fakeDayHours(name, dateK) {
+  const x = seededRand(name + "|" + dateK)();
+  // base − 0.5 … base + 2, kept between 3 and 15.7 h
+  return Math.min(15.7, Math.max(3, fakeBase(name) + x * 2.5 - 0.5));
+}
+function leaguePeriodDays(period) {
+  const today = todayKey();
+  if (period === "daily") return [today];
+  if (period === "weekly") return Array.from({ length: 7 }, (_, i) => addDays(today, -i));
+  const n = new Date().getDate();
+  return Array.from({ length: n }, (_, i) => addDays(today, -(n - 1 - i)));
+}
+function leagueData(period) {
+  const days = leaguePeriodDays(period);
+  // Top 9 fictional users keep their hours (with grandma that is the top 10).
+  // Everyone else studies 1.5–2.5 h less, which lowers the table's average.
+  const raw = FAKE_OTHERS.map(name => ({
+    name, sim: true,
+    hours: days.reduce((a, d) => a + fakeDayHours(name, d), 0)
+  })).sort((a, b) => b.hours - a.hours);
+  const sims = raw.map((u, i) => i < 9 ? u : { ...u, hours: Math.max(3, u.hours - (1.5 + seededRand("lower|" + u.name)())) });
+  // Grandma stays first: each day she is 0.3 h above the highest other fictional user that day.
+  const grandma = {
+    name: "grand mother soog", sim: true,
+    hours: days.reduce((a, d) => a + Math.max(...FAKE_OTHERS.map(n => fakeDayHours(n, d))) + 0.3, 0)
+  };
+  const me = { name: "You", hours: myPeriodSec(period) / 3600, me: true };
+  const rest = [...sims, me].sort((a, b) => b.hours - a.hours);
+  return [grandma, ...rest];
+}
+const AVATAR_COLORS = ["#A78BFA", "#86CBA5", "#F0C674", "#E68181", "#7DB7E8", "#F3A6D0", "#C5B3F5", "#9CD9B8"];
+function renderLeague() {
+  const period = S.ui.leaguePeriod;
+  $$("#leagueTabs .tab").forEach(t => t.classList.toggle("active", t.dataset.period === period));
+  const rows = leagueData(period);
+  const max = Math.max(...rows.map(r => r.hours), 0.1);
+  const meIndex = rows.findIndex(r => r.me);
+  $("#leaderBoard").innerHTML = `
+    <div class="leader-row" style="font-size:12px;color:var(--text-2);background:var(--surface-2)"><div>#</div><div>User</div><div>Progress</div><div style="text-align:right">Hours</div></div>
+    ${rows.map((r, i) => {
+      const gap = i === 0 ? "" : (rows[i - 1].hours - r.hours).toFixed(1);
+      const avatar = r.me ? "#86CBA5" : AVATAR_COLORS[i % AVATAR_COLORS.length];
+      const sub = i === 0 ? "Top of the league" : gap !== "" ? `${gap} h behind the rank above` : "";
+      return `<div class="leader-row ${r.me ? "me" : ""}">
+        <div class="rank ${i < 3 ? "top" : ""}">${i + 1}</div>
+        <div class="row" style="min-width:0">
+          <div class="avatar" style="background:${avatar}">${esc(r.name.charAt(0).toUpperCase())}</div>
+          <div style="min-width:0"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><strong>${esc(r.name)}</strong></div>
+          <div class="small muted">${r.me ? "Your real study time" : sub}</div></div>
+          ${r.sim ? '<span class="tag-sim">simulated</span>' : '<span class="badge s-done" style="margin-left:6px">you</span>'}
+        </div>
+        <div><div class="progress ${r.me ? "success" : ""}"><div style="width:${Math.round(r.hours / max * 100)}%"></div></div></div>
+        <div style="text-align:right;font-variant-numeric:tabular-nums"><strong>${r.hours.toFixed(1)} h</strong><div class="small muted">studied</div></div>
+      </div>`;
+    }).join("")}`;
+  const cards = rows.map((r, i) => {
+    const gap = i === 0 ? "" : (rows[i - 1].hours - r.hours).toFixed(1);
+    const avatar = r.me ? "#86CBA5" : AVATAR_COLORS[i % AVATAR_COLORS.length];
+    return `<div class="card ${r.me ? "me" : ""}" style="${r.me ? "border-color:var(--success)" : ""}">
+      <div class="between"><span class="rank ${i < 3 ? "top" : ""}">#${i + 1}</span>${r.sim ? '<span class="tag-sim">simulated</span>' : '<span class="badge s-done">you</span>'}</div>
+      <div class="row" style="margin-top:10px">
+        <div class="avatar" style="background:${avatar}">${esc(r.name.charAt(0).toUpperCase())}</div>
+        <div style="min-width:0"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><strong>${esc(r.name)}</strong></div></div>
+      </div>
+      <div class="stat-val" style="font-size:22px;margin-top:10px">${r.hours.toFixed(1)} h</div>
+      <div class="small muted">studied</div>
+      <div class="small muted" style="margin-top:6px">${i === 0 ? "Top of the league" : `${gap} h behind #${i}`}</div>
+    </div>`;
+  }).join("");
+  $("#leagueCards").innerHTML = cards;
+  const cardMode = S.ui.leagueLayout === "cards";
+  $("#leagueTableWrap").style.display = cardMode ? "none" : "";
+  $("#leagueCards").style.display = cardMode ? "" : "none";
+  $("#leagueLayoutBtn").textContent = cardMode ? "Table view" : "Card view";
+  const meNote = meIndex >= 0 ? ` You are ranked #${meIndex + 1} in this period.` : "";
+  $("#leagueNote").textContent = "Fictional users show simulated hours. Your row uses your real recorded sessions." + meNote;
+}
+
+/* ============================================================
+   SETTINGS
+   ============================================================ */
+function renderSettings() {
+  $("#setTheme").value = S.settings.theme;
+  $("#setDailyGoal").value = S.settings.dailyGoalHours;
+  $("#setWeeklyGoal").value = S.settings.weeklyGoalHours;
+  $("#setPlannerMode").value = S.settings.plannerMode;
+  $("#setHourPx").value = S.settings.hourPx;
+  $("#setDefDur").value = S.settings.defaultTaskDuration;
+  $("#setRememberSb").checked = !!S.settings.rememberSidebar;
+}
+function bindSettings() {
+  const onChange = async () => {
+    const dg = Number($("#setDailyGoal").value), wg = Number($("#setWeeklyGoal").value);
+    const hp = Number($("#setHourPx").value), dd = Number($("#setDefDur").value);
+    if (!(dg > 0 && dg <= 24) || !(wg > 0 && wg <= 168)) { toast("Goals must be positive and realistic.", "error"); return; }
+    if (!(hp >= 30 && hp <= 120) || !(dd >= 5 && dd <= 480)) { toast("Timeline or duration value is out of range.", "error"); return; }
+    S.settings.theme = $("#setTheme").value;
+    S.settings.dailyGoalHours = dg;
+    S.settings.weeklyGoalHours = wg;
+    S.settings.plannerMode = $("#setPlannerMode").value;
+    S.settings.hourPx = hp;
+    S.settings.defaultTaskDuration = dd;
+    S.settings.rememberSidebar = $("#setRememberSb").checked;
+    await saveSettings();
+    applyTheme();
+    refreshAll();
+  };
+  ["#setTheme", "#setDailyGoal", "#setWeeklyGoal", "#setPlannerMode", "#setHourPx", "#setDefDur", "#setRememberSb"].forEach(sel => {
+    $(sel).addEventListener("change", onChange);
+  });
+}
+
+/* ============================================================
+   BACKUP & RESTORE
+   ============================================================ */
+const BACKUP_KEYS = ["tasks", "studySessions", "books", "subjects", "chapters", "topics", "dailyReviews", "goals"];
+
+async function buildBackup() {
+  const data = {};
+  for (const k of BACKUP_KEYS) data[k] = await DB.all(k);
+  data.settings = [Object.assign({}, S.settings, { id: "prefs" })];
+  return {
+    app: "soog log",
+    schemaVersion: SCHEMA_VERSION,
+    createdAt: new Date().toISOString(),
+    counts: Object.fromEntries(Object.entries(data).map(([k, v]) => [k, v.length])),
+    data
+  };
+}
+async function exportBackup() {
+  try {
+    const backup = await buildBackup();
+    const json = JSON.stringify(backup, null, 2);
+    const fname = `studyflow-backup-${new Date().toISOString().replace(/[:.]/g, "-")}.json`;
+    if (window.Android && typeof Android.saveFile === "function") {
+      // Running inside the Android app: save to Downloads/StudyFlow
+      Android.saveFile(fname, json);
+      S.settings.lastExportAt = backup.createdAt;
+      await saveSettings();
+      toast("Backup saved to Downloads/StudyFlow", "success");
+      return;
+    }
+    const blob = new Blob([json], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = fname;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    $("#exportInfo").textContent = `Exported ${new Date(backup.createdAt).toLocaleString()} · schema v${SCHEMA_VERSION} · ${Object.values(backup.counts).reduce((a, b) => a + b, 0)} records`;
+    S.settings.lastExportAt = backup.createdAt;
+    await saveSettings();
+    toast("Backup downloaded", "success");
+  } catch (err) { toast("Export failed: " + err.message, "error"); }
+}
+
+function validateBackup(obj) {
+  const errors = [];
+  if (!obj || typeof obj !== "object") return ["File is not a valid JSON object."];
+  if (obj.app !== "soog log" && obj.app !== "StudyFlow") errors.push("This file is not a StudyFlow backup.");
+  if (typeof obj.schemaVersion !== "number") errors.push("Missing schema version.");
+  else if (obj.schemaVersion > SCHEMA_VERSION) errors.push(`Backup schema v${obj.schemaVersion} is newer than this app (v${SCHEMA_VERSION}).`);
+  if (!obj.data || typeof obj.data !== "object") errors.push("Missing data section.");
+  else {
+    BACKUP_KEYS.forEach(k => { if (obj.data[k] !== undefined && !Array.isArray(obj.data[k])) errors.push(`"${k}" must be a list.`); });
+    BACKUP_KEYS.forEach(k => (obj.data[k] || []).forEach((r, i) => { if (!r || typeof r.id !== "string") errors.push(`${k}[${i}] has no valid id.`); }));
+  }
+  return errors;
+}
+
+let pendingImport = null;
+async function handleImportFile(file) {
+  const box = $("#importPreview");
+  box.innerHTML = `<div class="small muted">Reading file…</div>`;
+  try {
+    const text = await file.text();
+    let obj;
+    try { obj = JSON.parse(text); } catch { throw new Error("The file is not valid JSON."); }
+    const errs = validateBackup(obj);
+    if (errs.length) {
+      box.innerHTML = `<div class="card" style="border-color:var(--danger)"><strong style="color:var(--danger)">Invalid backup</strong><ul style="margin:8px 0 0 18px" class="small">${errs.map(e => `<li>${esc(e)}</li>`).join("")}</ul></div>`;
+      toast("Backup validation failed", "error");
+      return;
+    }
+    pendingImport = obj;
+    const c = obj.counts || {};
+    box.innerHTML = `
+      <div class="card">
+        <div class="card-title">Backup ready to restore</div>
+        <div class="small muted" style="margin-bottom:8px">Created ${esc(new Date(obj.createdAt).toLocaleString())} · schema v${obj.schemaVersion}</div>
+        <table class="table small" style="margin-bottom:12px">
+          ${BACKUP_KEYS.map(k => `<tr><td>${k}</td><td style="text-align:right">${(obj.data[k] || []).length}</td></tr>`).join("")}
+        </table>
+        <div class="field"><label>Restore mode</label>
+          <select class="input" id="importMode">
+            <option value="merge">Merge — add records that don't exist; keep existing data</option>
+            <option value="replace">Replace — erase current data, then restore from backup</option>
+          </select></div>
+        <div class="row" style="justify-content:flex-end;gap:8px">
+          <button class="btn" id="cancelImport">Cancel</button>
+          <button class="btn btn-primary" id="confirmImport">Restore</button>
+        </div>
+      </div>`;
+    $("#cancelImport").onclick = () => { pendingImport = null; box.innerHTML = ""; };
+    $("#confirmImport").onclick = async () => {
+      const mode = $("#importMode").value;
+      const ok = await confirmDialog(
+        mode === "replace" ? "Replace all data?" : "Merge backup?",
+        mode === "replace" ? "All current data will be erased and replaced with the backup. Export a backup of your current data first if you need it." : "Records from the backup that don't already exist will be added. Existing records are not overwritten.",
+        mode === "replace" ? "Replace" : "Merge"
+      );
+      if (!ok) return;
+      await restoreBackup(pendingImport, mode);
+      pendingImport = null;
+      box.innerHTML = `<div class="card" style="border-color:var(--success)"><strong style="color:var(--success)">Restore complete</strong><div class="small muted">Data was restored successfully.</div></div>`;
+    };
+  } catch (err) {
+    box.innerHTML = `<div class="card" style="border-color:var(--danger)"><strong style="color:var(--danger)">Import failed</strong><div class="small">${esc(err.message)}</div></div>`;
+    toast(err.message, "error");
+  }
+}
+
+async function restoreBackup(obj, mode) {
+  try {
+    if (mode === "replace") {
+      for (const k of BACKUP_KEYS) await DB.clear(k);
+    }
+    for (const k of BACKUP_KEYS) {
+      const incoming = obj.data[k] || [];
+      if (!incoming.length) continue;
+      if (mode === "replace") { await DB.bulkPut(k, incoming); continue; }
+      const current = await DB.all(k);
+      const existing = new Set(current.map(r => r.id));
+      const takenDates = new Set(current.map(r => r.date).filter(Boolean));
+      // dailyReviews has a unique date index: a second review for the same date would abort the whole restore
+      const toAdd = incoming.filter(r => !existing.has(r.id) && !(k === "dailyReviews" && takenDates.has(r.date)));
+      if (toAdd.length) await DB.bulkPut(k, toAdd);
+    }
+    if (obj.data.settings && obj.data.settings[0] && mode === "replace") {
+      S.settings = Object.assign({}, DEFAULT_SETTINGS, obj.data.settings[0]);
+      await saveSettings();
+    }
+    await loadAll();
+    applyTheme(); applySidebar();
+    toast(mode === "replace" ? "Data replaced from backup" : "Backup merged", "success");
+    refreshAll();
+  } catch (err) {
+    toast("Restore failed: " + err.message, "error");
+    throw err;
+  }
+}
+
+/* ============================================================
+   QUICK ADD
+   ============================================================ */
+function toggleFab(force) {
+  const open = force ?? !$("#fabMenu").classList.contains("open");
+  $("#fabMenu").classList.toggle("open", open);
+  $("#fab").classList.toggle("open", open);
+}
+function bindQuickAdd() {
+  $("#fab").onclick = (e) => { e.stopPropagation(); toggleFab(); };
+  $$("#fabMenu button").forEach(b => b.onclick = () => {
+    toggleFab(false);
+    const act = b.dataset.quick;
+    if (act === "task") openTaskForm({});
+    if (act === "session") openSessionForm({}, { date: todayKey() });
+    if (act === "book") openBookForm({});
+    if (act === "topic") { if (!S.chapters.length) { toast("Create a chapter first", "error"); openChapterForm(); } else openTopicForm({}); }
+  });
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest("#fabMenu") && !e.target.closest("#fab")) toggleFab(false);
+  });
+}
+
+/* ============================================================
+   RESET
+   ============================================================ */
+async function resetAll() {
+  const ok = await confirmDialog("Erase all data", "This permanently deletes every task, session, book, topic and setting stored in this browser. This cannot be undone.", "Erase everything");
+  if (!ok) return;
+  for (const k of STORES) await DB.clear(k);
+  S.timer = null;
+  await loadAll();
+  applyTheme(); applySidebar();
+  toast("All data erased");
+  refreshAll();
+}
+
+/* ============================================================
+   UPSERT & REFRESH
+   ============================================================ */
+function upsert(arr, rec) {
+  const i = arr.findIndex(x => x.id === rec.id);
+  if (i >= 0) arr[i] = rec; else arr.push(rec);
+}
+
+function renderPage(id) {
+  try { renderPageInner(id); }
+  catch (err) {
+    console.error("StudyFlow render error on", id, err);
+    const box = $("#page-" + id);
+    if (box) box.insertAdjacentHTML("afterbegin", `<div class="card" style="border-color:var(--danger);margin-bottom:14px"><strong style="color:var(--danger)">This page hit an error</strong><div class="small muted">${esc(err.message)}</div></div>`);
+    toast("Error on " + id + " page: " + err.message, "error");
+  }
+}
+
+function renderPageInner(id) {
+  switch (id) {
+    case "dashboard": renderDashboard(); break;
+    case "planner": renderPlanner(); break;
+    case "tracker": renderTracker(); break;
+    case "library": renderLibrary(); break;
+    case "topics": renderTopics(); break;
+    case "reports": renderReports(); break;
+    case "league": renderLeague(); break;
+    case "settings": renderSettings(); break;
+    case "backup": {
+      const last = S.settings.lastExportAt
+        ? "Last backup: " + new Date(S.settings.lastExportAt).toLocaleString()
+        : "No backup yet. Export one now.";
+      const protect = S.ui.persisted === false
+        ? " Your browser may clear this data when space is low, so export backups regularly."
+        : "";
+      $("#exportInfo").textContent = last + protect;
+      break;
+    }
+  }
+}
+function refreshAll() {
+  renderPage(currentPage);
+  // keep tracker selects / timer in sync with other pages
+  if (currentPage !== "tracker") { fillTimerSelects(); }
+}
+
+/* ============================================================
+   EVENT WIRING
+   ============================================================ */
+function bindGlobal() {
+  $("#nav").addEventListener("click", (e) => {
+    const b = e.target.closest(".nav-item");
+    if (!b) return;
+    showPage(b.dataset.page);
+    if (window.innerWidth <= 640) { S.settings.sidebarCollapsed = true; applySidebar(); }
+  });
+  $("#sbToggle").onclick = toggleSidebar;
+
+  // Global action buttons
+  document.addEventListener("click", async (e) => {
+    const a = e.target.closest("[data-action]");
+    if (!a) return;
+    const act = a.dataset.action;
+    if (act === "new-task") openTaskForm({});
+    else if (act === "auto-plan") autoPlanDay(plannerDate());
+    else if (act === "accept-plan") acceptPlan(plannerDate());
+    else if (act === "log-session") openSessionForm({}, { date: todayKey() });
+    else if (act === "start-timer") { showPage("tracker"); }
+    else if (act === "prev-day") { S.ui.plannerDate = addDays(S.ui.plannerDate, -1); renderPlanner(); }
+    else if (act === "next-day") { S.ui.plannerDate = addDays(S.ui.plannerDate, 1); renderPlanner(); }
+    else if (act === "today") { S.ui.plannerDate = todayKey(); renderPlanner(); }
+    else if (act === "zoom-in") { S.ui.zoom = Math.min(3, S.ui.zoom * 1.2); renderTimeline(); }
+    else if (act === "zoom-out") { S.ui.zoom = Math.max(0.5, S.ui.zoom / 1.2); renderTimeline(); }
+    else if (act === "new-book") openBookForm({});
+    else if (act === "new-subject") openSubjectForm({});
+    else if (act === "new-chapter") openChapterForm({});
+    else if (act === "new-topic") openTopicForm({});
+    else if (act === "save-review") saveReview();
+    else if (act === "rev-prev") { S.ui.reviewDate = addDays(S.ui.reviewDate, -1); renderDailyReview(); }
+    else if (act === "rev-next") { S.ui.reviewDate = addDays(S.ui.reviewDate, 1); renderDailyReview(); }
+    else if (act === "cal-prev") { let { y, m } = S.ui.calMonth; m--; if (m < 0) { m = 11; y--; } S.ui.calMonth = { y, m }; renderCalendar(); }
+    else if (act === "cal-next") { let { y, m } = S.ui.calMonth; m++; if (m > 11) { m = 0; y++; } S.ui.calMonth = { y, m }; renderCalendar(); }
+    else if (act === "export") exportBackup();
+    else if (act === "reset-all") resetAll();
+  });
+
+  // Planner tabs
+  $("#plannerTabs").addEventListener("click", async (e) => {
+    const t = e.target.closest(".tab"); if (!t) return;
+    S.ui.plannerMode = t.dataset.mode;
+    S.settings.plannerMode = t.dataset.mode; await saveSettings();
+    renderPlanner();
+  });
+  $("#plannerDate").addEventListener("change", (e) => { if (e.target.value) { S.ui.plannerDate = e.target.value; renderPlanner(); } });
+
+  // Report tabs
+  $("#reportTabs").addEventListener("click", (e) => {
+    const t = e.target.closest(".tab"); if (!t) return;
+    S.ui.reportTab = t.dataset.rtab; renderReports();
+  });
+  $("#reviewDate").addEventListener("change", (e) => { if (e.target.value) { S.ui.reviewDate = e.target.value; renderDailyReview(); } });
+  $("#calGrid").addEventListener("click", (e) => {
+    const d = e.target.closest("[data-calday]"); if (!d) return;
+    openDayDetail(d.dataset.calday);
+  });
+
+  // League layout toggle
+  $("#leagueLayoutBtn").onclick = () => {
+    S.ui.leagueLayout = S.ui.leagueLayout === "cards" ? "table" : "cards";
+    renderLeague();
+  };
+
+  // League tabs
+  $("#leagueTabs").addEventListener("click", (e) => {
+    const t = e.target.closest(".tab"); if (!t) return;
+    S.ui.leaguePeriod = t.dataset.period; renderLeague();
+  });
+
+  // Tracker timer controls
+  $("#timerStart").onclick = () => timerStart();
+  $("#timerPause").onclick = () => timerPause();
+  $("#timerResume").onclick = () => timerResume();
+  $("#timerStop").onclick = () => timerStop();
+  $("#timerSubject").addEventListener("change", () => {
+    const books = S.books.filter(b => !$("#timerSubject").value || b.subjectId === $("#timerSubject").value);
+    $("#timerBook").innerHTML = `<option value="">No book</option>` + books.map(b => `<option value="${b.id}">${esc(b.title)}</option>`).join("");
+  });
+  $("#sessSearch").addEventListener("input", renderSessionHistory);
+  $("#sessFilterSubject").addEventListener("change", renderSessionHistory);
+  $("#sessionHistory").addEventListener("click", (e) => {
+    const ed = e.target.closest("[data-esess]");
+    const del = e.target.closest("[data-dsess]");
+    if (ed) openSessionForm(S.studySessions.find(s => s.id === ed.dataset.esess));
+    if (del) deleteSession(del.dataset.dsess);
+  });
+
+  // Library
+  $("#bookSearch").addEventListener("input", renderLibrary);
+  $("#bookFilterSubject").addEventListener("change", renderLibrary);
+  $("#bookSort").addEventListener("change", renderLibrary);
+  $("#bookGrid").addEventListener("click", (e) => {
+    const ed = e.target.closest("[data-ebook]");
+    const del = e.target.closest("[data-dbook]");
+    if (ed) openBookForm(S.books.find(b => b.id === ed.dataset.ebook));
+    if (del) deleteBook(del.dataset.dbook);
+    const lp = e.target.closest("[data-logpages]");
+    if (lp) askPages(lp.dataset.logpages, 0);
+  });
+
+  // Topics
+  $("#topicSearch").addEventListener("input", renderTopics);
+  $("#topicTree").addEventListener("click", (e) => {
+    const t = e.target.closest("button"); if (!t) return;
+    const d = t.dataset;
+    if (d.esub) openSubjectForm(S.subjects.find(s => s.id === d.esub));
+    else if (d.dsub) deleteSubjectSafe(d.dsub);
+    else if (d.addch) openChapterForm({}, d.addch);
+    else if (d.ech) openChapterForm(S.chapters.find(c => c.id === d.ech));
+    else if (d.dch) deleteChapterSafe(d.dch);
+    else if (d.etopic) openTopicForm(S.topics.find(x => x.id === d.etopic));
+    else if (d.dtopic) deleteTopicSafe(d.dtopic);
+  });
+
+  // Backup file input
+  $("#importFile").addEventListener("change", (e) => { const f = e.target.files[0]; if (f) handleImportFile(f); });
+  const dz = $("#dropZone");
+  dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.style.borderColor = "var(--primary)"; });
+  dz.addEventListener("dragleave", () => { dz.style.borderColor = ""; });
+  dz.addEventListener("drop", (e) => { e.preventDefault(); dz.style.borderColor = ""; const f = e.dataTransfer.files[0]; if (f) handleImportFile(f); });
+
+  // Hash navigation
+  window.addEventListener("hashchange", () => { const h = location.hash.slice(1); if (h && h !== currentPage) showPage(h); });
+
+  // Keyboard shortcuts
+  document.addEventListener("keydown", (e) => {
+    if (e.target.matches("input, textarea, select")) return;
+    if (e.key === "Escape") { closeModal(); toggleFab(false); }
+    if (e.key === "n" && !e.metaKey && !e.ctrlKey) openTaskForm({});
+    if (e.key === "b" && !e.metaKey && !e.ctrlKey) toggleSidebar();
+  });
+
+  // Keep timer/clock fresh
+  setInterval(() => {
+    if (currentPage === "dashboard") {
+      const nowT = new Date();
+      $("#dashDate").textContent = nowT.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+    }
+  }, 60000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) renderTimer(); });
+
+  // Close modal on overlay click
+  $("#overlay").addEventListener("click", (e) => { if (e.target.id === "overlay") closeModal(); });
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+async function init() {
+  buildNav();
+  try {
+    await openDB();
+  } catch (err) {
+    document.body.innerHTML = `<div style="padding:40px;font-family:sans-serif;color:#E68181"><h2>Storage unavailable</h2><p>${esc(err.message)}</p><p>StudyFlow needs IndexedDB. Try a different browser or disable private mode.</p></div>`;
+    return;
+  }
+  await loadAll();
+  const lr = await DB.get("settings", "learning");
+  if (lr && lr.value) S.learning = lr.value;
+  if (navigator.storage && navigator.storage.persist) {
+    try { S.ui.persisted = await navigator.storage.persist(); } catch { S.ui.persisted = false; }
+  } else {
+    S.ui.persisted = false;
+  }
+  if (!S.settings.rememberSidebar) S.settings.sidebarCollapsed = false;
+  applyTheme();
+  applySidebar();
+  bindGlobal();
+  bindQuickAdd();
+  bindSettings();
+  // timed-task moves: ensure type default
+  const hash = location.hash.slice(1);
+  S.ui.plannerMode = S.settings.plannerMode || "timeline";
+  if (S.timer?.status === "running") startTick();
+  else if (S.timer) startTick();
+  renderTimer();
+  let last = null;
+  try { last = localStorage.getItem("sf-last-page"); } catch {}
+  showPage(PAGES.some(p => p.id === hash) ? hash : (PAGES.some(p => p.id === last) ? last : "dashboard"));
+}
+
+init();
+})();
+</script>
+</body>
+</html>
