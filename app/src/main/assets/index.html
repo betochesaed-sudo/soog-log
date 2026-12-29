@@ -369,6 +369,59 @@ textarea.input { resize: vertical; min-height: 70px; }
   .modal-body { padding: 12px 14px; }
 }
 
+/* Phone text and touch sizes: larger text, and buttons big enough to tap */
+@media (max-width: 640px) {
+  body { font-size: 15px; }
+  .page { padding: 16px 14px 104px; }
+  .page-title { font-size: 22px; }
+  .page-sub { font-size: 13px; }
+  .card { padding: 16px; border-radius: 12px; }
+  .card-title { font-size: 13px; }
+  .stat-val { font-size: 24px; }
+  .stat-sub, .small { font-size: 12.5px; }
+  .li-title { font-size: 15px; }
+  .li-meta, .tl-time, .bar-label, .bar-value, .pr-meta, .badge { font-size: 12px; }
+  .field label { font-size: 13px; }
+  .btn { min-height: 44px; padding: 10px 14px; font-size: 14px; }
+  .btn-sm { min-height: 38px; padding: 7px 11px; font-size: 13px; }
+  .btn-icon { width: 40px; height: 40px; }
+  .tab { min-height: 40px; padding: 8px 12px; font-size: 14px; }
+  .input, select.input, textarea.input { min-height: 44px; font-size: 16px; padding: 10px 12px; }
+  textarea.input { min-height: 96px; }
+  .check { width: 24px; height: 24px; }
+  .table th, .table td { font-size: 13px; padding: 9px 8px; }
+  .cal-num { font-size: 14px; }
+  .cal-dur { font-size: 11px; }
+  .tl-hour-label { font-size: 12px; }
+  .tl-block { font-size: 13px; }
+  .leader-row .rank { font-size: 15px; }
+  .toast { font-size: 14px; }
+  .fab { width: 56px; height: 56px; }
+  .grid { gap: 12px; }
+}
+
+/* Phone fixes: nothing may push the page wider than the screen */
+.grid > * { min-width: 0; }
+@media (max-width: 900px) { .grid > * { grid-column: auto !important; } }
+.card { min-width: 0; overflow-wrap: anywhere; }
+input[type="file"] { max-width: 100%; }
+@media (max-width: 900px) {
+  .g-2, .g-3 { grid-template-columns: minmax(0, 1fr); }
+  .g-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .g-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tl-toolbar > .row:last-child { display: none; }
+  .leader-row { grid-template-columns: 28px minmax(0, 1fr) 72px; }
+  .leader-row > :nth-child(3) { display: none; }
+  .page-head select.input, .page-head .search { width: 100%; }
+  .page-head select.input { min-width: 0; }
+  .row select.input { max-width: 100%; }
+  .page-head .btn, .page-head .row .btn { white-space: nowrap; }
+}
+
+#dSplit { grid-template-columns: 1fr 1fr !important; }
+
 /* ===== Laptop and desktop ===== */
 @media (min-width: 901px) {
   .page { max-width: 1280px; }
@@ -460,7 +513,7 @@ textarea.input { resize: vertical; min-height: 70px; }
         <div class="row"><button class="btn" data-action="log-session">Log session</button><button class="btn btn-primary" data-action="start-timer">Start timer</button></div>
       </div>
       <div class="grid g-4">
-        <div class="card"><div class="card-title">Studied today</div><div class="grid g-2" style="gap:10px"><div><div class="stat-val" id="dTotal">0m</div><div class="stat-sub">Study time</div></div><div><div class="stat-val" id="dEff">0m</div><div class="stat-sub">Efficient time</div></div></div><div class="stat-sub" id="dTotalSub" style="margin-top:8px"></div><div style="margin-top:8px" id="dCup"></div></div>
+        <div class="card"><div class="card-title">Studied today</div><div class="grid g-2" id="dSplit" style="gap:10px"><div><div class="stat-val" id="dTotal">0m</div><div class="stat-sub">Study time</div></div><div><div class="stat-val" id="dEff">0m</div><div class="stat-sub">Efficient time</div></div></div><div class="stat-sub" id="dTotalSub" style="margin-top:8px"></div><div style="margin-top:8px" id="dCup"></div></div>
         <div class="card"><div class="card-title">Daily goal</div><div class="stat-val" id="dGoalVal">0%</div><div class="progress mt" style="margin-top:10px"><div id="dGoalBar" style="width:0"></div></div><div class="stat-sub" id="dGoalSub"></div></div>
         <div class="card"><div class="card-title">Tasks</div><div class="stat-val"><span id="dDone">0</span><span class="muted" style="font-size:16px"> done</span></div><div class="stat-sub"><span id="dRemain">0</span> remaining today</div></div>
         <div class="card"><div class="card-title">Streak</div><div class="stat-val" id="dStreak">0</div><div class="stat-sub">consecutive study days</div></div>
@@ -1708,7 +1761,7 @@ function renderLog() {
   $("#logCards").innerHTML = [
     ["Study time", fmtDur(summary.study)], ["Efficient time", fmtDur(summary.eff)],
     ["Pages read", summary.pages], ["Sessions", summary.sessions]
-  ].map(([l, v]) => `<div class="card"><div class="card-title">${l}</div><div class="stat-val">${v}</div><div class="stat-sub">${esc(r.label)}</div></div>`).join("");
+  ].map(([l, v]) => `<div class="card"><div class="card-title">${l}</div><div class="stat-val">${v}</div></div>`).join("");
   $("#logDays").innerHTML = days.length
     ? `<table class="table"><thead><tr><th>Date</th><th>Study</th><th>Efficient</th><th>Pages</th><th>Books</th><th>Cup</th></tr></thead><tbody>${days.map(d => `<tr><td>${esc(fmtDate(d.date))}</td><td>${fmtDur(d.study)}</td><td>${fmtDur(d.eff)}</td><td>${d.pages}</td><td class="small">${d.books.map(esc).join(", ") || "-"}</td><td>${d.cup ? cupBadge(d.cup) : "-"}</td></tr>`).join("")}</tbody></table>`
     : emptyHTML("Nothing in this period", "Study, or add pages to a book, to see it here.");
