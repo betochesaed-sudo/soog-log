@@ -1,10 +1,12 @@
 package com.studyflow.app;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.ContentValues;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.print.PrintManager;
 import android.provider.MediaStore;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
@@ -69,7 +71,8 @@ public class MainActivity extends Activity {
         else super.onBackPressed();
     }
 
-    // JavaScript calls Android.saveFile(name, text) to save a backup into Downloads/StudyFlow
+    // JavaScript calls Android.saveFile(name, text) to save a backup into Downloads/soog log
+    // The web app calls these: saveFile saves a backup to Downloads/soog log, printPage opens the print dialog
     class Bridge {
         @JavascriptInterface
         public void saveFile(String name, String text) {
@@ -77,15 +80,25 @@ public class MainActivity extends Activity {
                 ContentValues values = new ContentValues();
                 values.put(MediaStore.Downloads.DISPLAY_NAME, name);
                 values.put(MediaStore.Downloads.MIME_TYPE, "application/json");
-                values.put(MediaStore.Downloads.RELATIVE_PATH, "Download/StudyFlow");
+                values.put(MediaStore.Downloads.RELATIVE_PATH, "Download/soog log");
                 Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
                 try (OutputStream out = getContentResolver().openOutputStream(uri)) {
                     out.write(text.getBytes(StandardCharsets.UTF_8));
                 }
-                runOnUiThread(() -> Toast.makeText(MainActivity.this, "Saved to Downloads/StudyFlow", Toast.LENGTH_LONG).show());
+                runOnUiThread(() -> Toast.makeText(MainActivity.this, "Saved to Downloads/soog log", Toast.LENGTH_LONG).show());
             } catch (Exception e) {
                 runOnUiThread(() -> Toast.makeText(MainActivity.this, "Save failed: " + e.getMessage(), Toast.LENGTH_LONG).show());
             }
+        }
+
+        // Opens the Android print dialog for the current page (choose "Save as PDF" there)
+        @JavascriptInterface
+        public void printPage() {
+            runOnUiThread(() -> {
+                PrintManager printManager = (PrintManager) getSystemService(Context.PRINT_SERVICE);
+                String jobName = "soog log report";
+                printManager.print(jobName, web.createPrintDocumentAdapter(jobName), null);
+            });
         }
     }
 }
