@@ -308,6 +308,37 @@ textarea.input { resize: vertical; min-height: 70px; }
   .timer-display { font-size: 42px; }
   .fab { right: 16px; bottom: 16px; }
 }
+
+/* Printed report (desktop print dialog, or Android print via the app) */
+#printArea { display: none; }
+#printArea * { -webkit-print-color-adjust: exact; print-color-adjust: exact; box-sizing: border-box; }
+#printArea { --surface:#FFFFFF; --surface-2:#F5F5F8; --border:#E2E2E8; --text:#18181B; --text-2:#6B6C78; --primary:#7C5CE0; --primary-soft:rgba(124,92,224,.12); --success:#2F9E6A; --warning:#B7811A; --danger:#D15454; font-family: -apple-system, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif; color: #18181B; font-size: 12px; }
+.pr-head { background: #7C5CE0; color: #FFFFFF; padding: 20px 24px; border-radius: 12px; }
+.pr-title { font-size: 24px; font-weight: 700; }
+.pr-sub { font-size: 13px; opacity: .9; margin-top: 2px; }
+.pr-range { font-size: 12px; margin-top: 8px; opacity: .95; }
+.pr-cards { display: flex; gap: 10px; margin: 14px 0 8px; }
+.pr-card { flex: 1; border-radius: 10px; padding: 12px; position: relative; overflow: hidden; }
+.pr-stripe { position: absolute; left: 0; top: 0; right: 0; height: 4px; }
+.pr-label { color: #6B6C78; font-size: 10px; margin-top: 4px; }
+.pr-value { font-size: 18px; font-weight: 700; margin-top: 2px; }
+.pr-filter { color: #6B6C78; font-size: 11px; margin: 4px 0 12px; }
+.pr-h { color: #7C5CE0; font-size: 14px; margin: 18px 0 8px; }
+.pr-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+.pr-table th { background: #7C5CE0; color: #FFFFFF; text-align: left; padding: 6px 8px; }
+.pr-table td { padding: 6px 8px; border-bottom: 1px solid #ECEBF3; }
+.pr-table tr:nth-child(even) td { background: #F5F3FF; }
+.pr-name { font-weight: 600; font-size: 12px; margin-top: 8px; }
+.pr-meta { color: #6B6C78; font-size: 11px; }
+.pr-bar { height: 8px; background: #ECEBF3; border-radius: 4px; overflow: hidden; margin: 4px 0 6px; }
+.pr-bar > div { height: 100%; border-radius: 4px; }
+.pr-foot { margin-top: 22px; color: #92939D; font-size: 10px; text-align: center; border-top: 1px solid #ECEBF3; padding-top: 8px; }
+@page { size: A4; margin: 12mm; }
+@media print {
+  body > *:not(#printArea) { display: none !important; }
+  #printArea { display: block !important; }
+  body { background: #FFFFFF !important; overflow: visible !important; height: auto !important; }
+}
 </style>
 </head>
 <body>
@@ -400,6 +431,7 @@ textarea.input { resize: vertical; min-height: 70px; }
       </div>
 
       <div id="modeHybrid" style="display:none">
+        <div class="row" style="justify-content:flex-end;margin-bottom:10px"><button class="btn btn-sm" data-print="hybrid">Print plan</button></div>
         <div class="stack" id="hybridList"></div>
       </div>
     </section>
@@ -499,6 +531,11 @@ textarea.input { resize: vertical; min-height: 70px; }
         </div>
       </div>
       <div id="rtab-streak">
+        <div class="row" style="justify-content:flex-end;margin-bottom:10px"><button class="btn btn-sm" data-print="streak">Print</button></div>
+        <div class="grid g-2" style="margin-bottom:14px">
+          <div class="card"><div class="card-title">This week</div><div class="stat-val" id="rWeekAvg">0m</div><div class="stat-sub" id="rWeekTotal"></div><div class="stat-sub">average per day, Monday to today</div></div>
+          <div class="card"><div class="card-title">This month</div><div class="stat-val" id="rMonthAvg">0m</div><div class="stat-sub" id="rMonthTotal"></div><div class="stat-sub">average per day so far this month</div></div>
+        </div>
         <div class="grid g-4">
           <div class="card"><div class="card-title">Current streak</div><div class="stat-val" id="rCur">0</div><div class="stat-sub">days</div></div>
           <div class="card"><div class="card-title">Longest streak</div><div class="stat-val" id="rLong">0</div><div class="stat-sub">days</div></div>
@@ -511,6 +548,7 @@ textarea.input { resize: vertical; min-height: 70px; }
         </div>
       </div>
       <div id="rtab-review" style="display:none">
+        <div class="row" style="justify-content:flex-end;margin-bottom:10px"><button class="btn btn-sm" data-print="review">Print</button></div>
         <div class="row between" style="margin-bottom:14px;flex-wrap:wrap;gap:10px">
           <div class="row"><button class="btn btn-icon" data-action="rev-prev"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button>
           <input type="date" class="input" id="reviewDate" style="width:170px"><button class="btn btn-icon" data-action="rev-next"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></button></div>
@@ -532,6 +570,7 @@ textarea.input { resize: vertical; min-height: 70px; }
         </div>
       </div>
       <div id="rtab-calendar" style="display:none">
+        <div class="row" style="justify-content:flex-end;margin-bottom:10px"><button class="btn btn-sm" data-print="calendar">Print</button></div>
         <div class="card">
           <div class="between" style="margin-bottom:14px">
             <button class="btn btn-icon" data-action="cal-prev"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button>
@@ -540,6 +579,29 @@ textarea.input { resize: vertical; min-height: 70px; }
           </div>
           <div class="cal-grid" id="calGrid"></div>
         </div>
+      </div>
+    </section>
+
+    <!-- READING LOG -->
+    <section class="page" id="page-log">
+      <div class="page-head">
+        <div><div class="page-title">Reading & Study Log</div><div class="page-sub" id="logSub">Pages and time for each day, week, or month</div></div>
+        <button class="btn btn-primary" data-action="export-log-pdf">Save as PDF</button>
+      </div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="form-row" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:10px">
+          <div class="field"><label for="logPeriod">Show</label><select class="input" id="logPeriod"><option value="day">Day</option><option value="week" selected>Week</option><option value="month">Month</option><option value="custom">Custom range</option></select></div>
+          <div class="field"><label for="logDate">Date</label><input type="date" class="input" id="logDate"></div>
+          <div class="field" id="logFromWrap" style="display:none"><label for="logFrom">From</label><input type="date" class="input" id="logFrom"></div>
+          <div class="field" id="logToWrap" style="display:none"><label for="logTo">To</label><input type="date" class="input" id="logTo"></div>
+          <div class="field"><label for="logSubject">Subject</label><select class="input" id="logSubject"></select></div>
+          <div class="field"><label for="logBook">Book</label><select class="input" id="logBook"></select></div>
+        </div>
+      </div>
+      <div class="grid g-4" id="logCards"></div>
+      <div class="grid g-2" style="margin-top:14px">
+        <div class="card"><div class="card-title">Day by day</div><div id="logDays"></div></div>
+        <div class="card"><div class="card-title">By subject</div><div class="stack" id="logSubjects"></div><div class="card-title" style="margin-top:18px">By book</div><div class="stack" id="logBooks"></div></div>
       </div>
     </section>
 
@@ -571,6 +633,7 @@ textarea.input { resize: vertical; min-height: 70px; }
           <div class="card-title">Appearance & goals</div>
           <div class="setting-row"><div><div>Theme</div><div class="small muted">Dark or light mode</div></div>
             <select class="input" id="setTheme"><option value="dark">Dark</option><option value="light">Light</option></select></div>
+          <div class="setting-row"><div><div>Your name in the league</div><div class="small muted">Shown on your row</div></div><input type="text" class="input" id="setName" maxlength="24" placeholder="You"></div>
           <div class="setting-row"><div><div>Daily goal (hours)</div><div class="small muted">Target study time per day</div></div>
             <input type="number" class="input" id="setDailyGoal" min="0.5" max="16" step="0.5"></div>
           <div class="setting-row"><div><div>Weekly goal (hours)</div><div class="small muted">Target study time per week</div></div>
@@ -631,6 +694,7 @@ textarea.input { resize: vertical; min-height: 70px; }
 
 <div class="overlay" id="overlay"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
 <div class="toasts" id="toasts"></div>
+<div id="printArea"></div>
 <input type="file" id="hiddenFile" style="display:none">
 
 <script>
@@ -688,8 +752,8 @@ function toast(msg, type = "") {
    INDEXEDDB LAYER
    ============================================================ */
 const DB_NAME = "studyflow-db";
-const DB_VERSION = 1;
-const STORES = ["tasks", "studySessions", "books", "subjects", "chapters", "topics", "dailyReviews", "settings", "goals"];
+const DB_VERSION = 2;
+const STORES = ["tasks", "studySessions", "books", "subjects", "chapters", "topics", "dailyReviews", "settings", "goals", "pageLogs"];
 let db = null;
 
 function openDB() {
@@ -754,6 +818,7 @@ const S = {
   tasks: [], studySessions: [], books: [], subjects: [], chapters: [], topics: [],
   dailyReviews: [], settings: {}, goals: [],
   learning: { start: {}, ratio: {} },
+  pageLogs: [],
   timer: null,           // { status:'running'|'paused', startedAt, accumulated, subjectId, bookId, topicId, taskId }
   ui: { plannerMode: "timeline", plannerDate: todayKey(), zoom: 1, reportTab: "streak", calMonth: null, reviewDate: todayKey(), leaguePeriod: "daily", rtab: "streak" }
 };
@@ -773,6 +838,7 @@ async function loadAll() {
   S.topics = await DB.all("topics");
   S.dailyReviews = await DB.all("dailyReviews");
   S.goals = await DB.all("goals");
+  S.pageLogs = await DB.all("pageLogs");
   const prefs = await DB.get("settings", "prefs");
   S.settings = Object.assign({}, DEFAULT_SETTINGS, prefs || {});
   const timer = await DB.get("settings", "timerState");
@@ -834,6 +900,7 @@ const PAGES = [
   { id: "library", label: "Library", icon: '<path d="M4 19.5V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H18"/>' },
   { id: "topics", label: "Topics", icon: '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>' },
   { id: "reports", label: "Reports", icon: '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>' },
+  { id: "log", label: "Reading Log", icon: '<path d="M4 4h16v16H4z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>' },
   { id: "league", label: "League", icon: '<path d="M6 9H3V5h3M18 9h3V5h-3"/><path d="M6 4h12v5a6 6 0 0 1-12 0z"/><path d="M9 21h6M12 15v6"/>' },
   { id: "settings", label: "Settings", icon: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>' },
   { id: "backup", label: "Backup & Restore", icon: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>' }
@@ -1412,6 +1479,9 @@ async function addPages(book, n) {
   book.updatedAt = Date.now();
   await DB.put("books", book);
   upsert(S.books, book);
+  const entry = { id: uid(), date: todayKey(), bookId: book.id, subjectId: book.subjectId || null, pages: n, createdAt: Date.now() };
+  await DB.put("pageLogs", entry);
+  S.pageLogs.push(entry);
   toast(`+${n} pages · ${book.pagesRead} / ${book.totalPages || "?"}`, "success");
   refreshAll();
 }
@@ -1452,6 +1522,174 @@ function askAfterSession(session) {
       refreshAll();
     }
   });
+}
+
+/* ---------- Reading & study log ---------- */
+function logRange() {
+  const period = $("#logPeriod").value;
+  const anchor = $("#logDate").value || todayKey();
+  const custom = period === "custom";
+  $("#logFromWrap").style.display = custom ? "" : "none";
+  $("#logToWrap").style.display = custom ? "" : "none";
+  let from = anchor, to = anchor;
+  if (period === "week") {
+    const dow = (parseKey(anchor).getDay() + 6) % 7;
+    from = addDays(anchor, -dow); to = addDays(from, 6);
+  } else if (period === "month") {
+    const d = parseKey(anchor);
+    from = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-01`;
+    to = dateKey(new Date(d.getFullYear(), d.getMonth() + 1, 0));
+  } else if (custom) {
+    from = $("#logFrom").value || anchor;
+    to = $("#logTo").value || anchor;
+    if (from > to) [from, to] = [to, from];
+  }
+  const label = from === to ? fmtDate(from) : `${fmtDate(from)} to ${fmtDate(to)}`;
+  return { from, to, label, period };
+}
+
+function renderLog() {
+  if (!$("#logDate").value) $("#logDate").value = todayKey();
+  const subjSel = $("#logSubject");
+  const prevS = subjSel.value;
+  subjSel.innerHTML = `<option value="">All subjects</option>` + S.subjects.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join("");
+  subjSel.value = prevS;
+  const bookSel = $("#logBook");
+  const prevB = bookSel.value;
+  const bookList = S.books.filter(b => !subjSel.value || b.subjectId === subjSel.value);
+  bookSel.innerHTML = `<option value="">All books</option>` + bookList.map(b => `<option value="${b.id}">${esc(b.title)}</option>`).join("");
+  bookSel.value = bookList.some(b => b.id === prevB) ? prevB : "";
+
+  const r = logRange();
+  const subj = subjSel.value, book = bookSel.value;
+  const match = (x) => (!subj || x.subjectId === subj) && (!book || x.bookId === book);
+  const sess = S.studySessions.filter(s => s.date >= r.from && s.date <= r.to && match(s));
+  const pages = S.pageLogs.filter(p => p.date >= r.from && p.date <= r.to && match(p));
+  const summary = {
+    study: secOfSessions(sess),
+    eff: sess.reduce((a, s) => a + effSec(s), 0),
+    pages: pages.reduce((a, p) => a + (p.pages || 0), 0),
+    sessions: sess.length
+  };
+
+  const dayList = [];
+  for (let d = r.from, n = 0; d <= r.to && n < 400; d = addDays(d, 1), n++) dayList.push(d);
+  const days = dayList.map(d => {
+    const ds = sess.filter(s => s.date === d), dp = pages.filter(p => p.date === d);
+    if (!ds.length && !dp.length) return null;
+    const names = [...new Set([...ds.map(s => s.bookId), ...dp.map(p => p.bookId)]
+      .filter(Boolean).map(id => bookById(id)?.title).filter(Boolean))];
+    const dayTotal = secOfSessions(sessionsOn(d));
+    return {
+      date: d, study: secOfSessions(ds), eff: ds.reduce((a, s) => a + effSec(s), 0),
+      pages: dp.reduce((a, p) => a + (p.pages || 0), 0), books: names, cup: cupFor(dayTotal)
+    };
+  }).filter(Boolean);
+
+  const addTo = (map, key) => (map[key] = map[key] || { study: 0, pages: 0 });
+  const subjMap = {};
+  sess.forEach(s => { addTo(subjMap, s.subjectId || "none").study += s.durationSec || 0; });
+  pages.forEach(p => { addTo(subjMap, p.subjectId || "none").pages += p.pages || 0; });
+  const subjects = Object.entries(subjMap).map(([id, e]) => {
+    const sub = subjectById(id);
+    return { name: sub?.name || "No subject", color: sub?.color || "#92939D", study: e.study, pages: e.pages };
+  }).sort((a, b) => b.study - a.study || b.pages - a.pages);
+
+  const bookMap = {};
+  sess.forEach(s => { if (s.bookId) addTo(bookMap, s.bookId).study += s.durationSec || 0; });
+  pages.forEach(p => { if (p.bookId) addTo(bookMap, p.bookId).pages += p.pages || 0; });
+  const books = Object.entries(bookMap).map(([id, e]) => {
+    const b = bookById(id);
+    const pct = b?.totalPages ? Math.min(100, Math.round(b.pagesRead / b.totalPages * 100)) : 0;
+    return { title: b?.title || "Deleted book", pages: e.pages, study: e.study, progress: pct };
+  }).sort((a, b) => b.pages - a.pages || b.study - a.study);
+
+  const filterText = `Subject: ${subj ? subjectById(subj)?.name : "All"}   Book: ${book ? bookById(book)?.title : "All"}`;
+  S.ui.logView = { r, summary, days, subjects, books, filterText };
+
+  $("#logSub").textContent = r.label;
+  $("#logCards").innerHTML = [
+    ["Study time", fmtDur(summary.study)], ["Efficient time", fmtDur(summary.eff)],
+    ["Pages read", summary.pages], ["Sessions", summary.sessions]
+  ].map(([l, v]) => `<div class="card"><div class="card-title">${l}</div><div class="stat-val">${v}</div><div class="stat-sub">${esc(r.label)}</div></div>`).join("");
+  $("#logDays").innerHTML = days.length
+    ? `<table class="table"><thead><tr><th>Date</th><th>Study</th><th>Efficient</th><th>Pages</th><th>Books</th><th>Cup</th></tr></thead><tbody>${days.map(d => `<tr><td>${esc(fmtDate(d.date))}</td><td>${fmtDur(d.study)}</td><td>${fmtDur(d.eff)}</td><td>${d.pages}</td><td class="small">${d.books.map(esc).join(", ") || "-"}</td><td>${d.cup ? cupBadge(d.cup) : "-"}</td></tr>`).join("")}</tbody></table>`
+    : emptyHTML("Nothing in this period", "Study, or add pages to a book, to see it here.");
+  const maxS = Math.max(1, ...subjects.map(s => s.study));
+  $("#logSubjects").innerHTML = subjects.length
+    ? subjects.map(s => `<div><div class="between small"><span><span class="dot" style="background:${s.color}"></span> ${esc(s.name)}</span><span class="muted">${fmtDur(s.study)} · ${s.pages} pages</span></div><div class="progress" style="margin-top:4px"><div style="width:${Math.round(s.study / maxS * 100)}%;background:${s.color}"></div></div></div>`).join("")
+    : `<div class="small muted">No subject activity.</div>`;
+  $("#logBooks").innerHTML = books.length
+    ? books.map(b => `<div><div class="between small"><span>${esc(b.title)}</span><span class="muted">${b.pages} pages · ${b.progress}% done</span></div><div class="progress success" style="margin-top:4px"><div style="width:${b.progress}%"></div></div></div>`).join("")
+    : `<div class="small muted">No book activity.</div>`;
+}
+
+/* Print / Save as PDF: builds a colorful report and opens the print dialog */
+function buildPrintReport(v) {
+  const cards = [
+    ["Study time", fmtDur(v.summary.study), "#86CBA5", "#E9F9F1"],
+    ["Efficient time", fmtDur(v.summary.eff), "#7DB7E8", "#EAF4FD"],
+    ["Pages read", String(v.summary.pages), "#F0C674", "#FDF6E3"],
+    ["Sessions", String(v.summary.sessions), "#F3A6D0", "#FDEEF6"]
+  ];
+  const maxS = Math.max(1, ...v.subjects.map(s => s.study));
+  const dayRows = v.days.map((d, i) => `<tr><td>${esc(fmtDate(d.date))}</td><td><b>${fmtDur(d.study)}</b></td><td>${fmtDur(d.eff)}</td><td>${d.pages}</td><td>${d.books.map(esc).join(", ") || "-"}</td><td>${d.cup ? `<span style="color:${d.cup.color};font-weight:700">${esc(d.cup.name)}</span>` : "-"}</td></tr>`).join("");
+  return `
+    <div class="pr-head">
+      <div class="pr-title">soog log</div>
+      <div class="pr-sub">Reading and study report</div>
+      <div class="pr-range">${esc(v.r.label)}</div>
+    </div>
+    <div class="pr-cards">${cards.map(c => `<div class="pr-card" style="background:${c[3]}"><div class="pr-stripe" style="background:${c[2]}"></div><div class="pr-label">${c[0]}</div><div class="pr-value">${c[1]}</div></div>`).join("")}</div>
+    <div class="pr-filter">${esc(v.filterText)}</div>
+    <div class="pr-h">Day by day</div>
+    ${v.days.length
+      ? `<table class="pr-table"><thead><tr><th>Date</th><th>Study</th><th>Efficient</th><th>Pages</th><th>Books</th><th>Cup</th></tr></thead><tbody>${dayRows}</tbody></table>`
+      : `<div class="pr-meta">No study or reading in this period.</div>`}
+    <div class="pr-h">By subject</div>
+    ${v.subjects.length ? v.subjects.map(s => `<div class="pr-name">${esc(s.name)}</div><div class="pr-meta">${fmtDur(s.study)} · ${s.pages} pages</div><div class="pr-bar"><div style="width:${Math.round(s.study / maxS * 100)}%;background:${s.color}"></div></div>`).join("") : `<div class="pr-meta">Nothing to show.</div>`}
+    <div class="pr-h">By book</div>
+    ${v.books.length ? v.books.map(b => `<div class="pr-name">${esc(b.title)}</div><div class="pr-meta">${b.pages} pages this period · ${b.progress}% of the book finished</div><div class="pr-bar"><div style="width:${b.progress}%;background:#86CBA5"></div></div>`).join("") : `<div class="pr-meta">No book activity.</div>`}
+    <div class="pr-foot">Generated by soog log on ${esc(fmtDate(todayKey()))}</div>`;
+}
+
+function exportLogPdf() {
+  const v = S.ui.logView;
+  if (!v) { toast("Open the log first", "error"); return; }
+  $("#printArea").innerHTML = buildPrintReport(v);
+  if (window.Android && typeof Android.printPage === "function") {
+    Android.printPage();   // Android app: opens the system print dialog (Save as PDF is in it)
+    return;
+  }
+  window.print();          // Browser on a computer or tablet: opens the print dialog
+}
+
+/* Print any part of the reports or the hybrid plan */
+function printSection(kind) {
+  const map = {
+    streak: ["#rtab-streak", "Streak and averages"],
+    review: ["#rtab-review", "Daily review"],
+    calendar: ["#rtab-calendar", "Calendar"],
+    hybrid: ["#modeHybrid", "Plans (hybrid)"]
+  };
+  const [sel, title] = map[kind] || [];
+  const src = sel && $(sel);
+  if (!src) return;
+  const clone = src.cloneNode(true);
+  clone.style.display = "";
+  clone.querySelectorAll("[data-print], .btn, input, select, button:not(.cal-day)").forEach(n => n.remove());
+  clone.querySelectorAll("textarea").forEach(t => {
+    const d = document.createElement("div");
+    d.style.whiteSpace = "pre-wrap";
+    d.textContent = t.value;
+    t.replaceWith(d);
+  });
+  $("#printArea").innerHTML = `
+    <div class="pr-head"><div class="pr-title">soog log</div><div class="pr-sub">${esc(title)}</div><div class="pr-range">${esc(fmtDate(todayKey()))}</div></div>
+    <div class="pr-body">${clone.innerHTML}</div>
+    <div class="pr-foot">Generated by soog log</div>`;
+  if (window.Android && typeof Android.printPage === "function") { Android.printPage(); return; }
+  window.print();
 }
 
 function askPages(bookId, defaultPages = 0) {
@@ -2061,6 +2299,16 @@ function renderStreakReport() {
   const goalSec = (S.settings.dailyGoalHours || 0) * 3600;
   const goalDays = Object.keys(Object.fromEntries(Array.from(st.days).map(d => [d, 1]))).filter(d => secOfSessions(sessionsOn(d)) >= goalSec).length;
   $("#rGoalDays").textContent = goalDays;
+  const nowD = new Date(), todayK = todayKey();
+  const dow = (nowD.getDay() + 6) % 7;
+  const weekStart = addDays(todayK, -dow);
+  const monthStart = `${nowD.getFullYear()}-${pad(nowD.getMonth() + 1)}-01`;
+  const sumRange = (from, to) => S.studySessions.filter(s => s.date >= from && s.date <= to).reduce((a, s) => a + (s.durationSec || 0), 0);
+  const wk = sumRange(weekStart, todayK), mo = sumRange(monthStart, todayK);
+  $("#rWeekAvg").textContent = fmtDur(wk / (dow + 1));
+  $("#rWeekTotal").textContent = `Total ${fmtDur(wk)}`;
+  $("#rMonthAvg").textContent = fmtDur(mo / nowD.getDate());
+  $("#rMonthTotal").textContent = `Total ${fmtDur(mo)}`;
   const cells = [];
   const today = todayKey();
   for (let i = 364; i >= 0; i--) {
@@ -2197,11 +2445,33 @@ function leagueData(period) {
     name: "grand mother soog", sim: true,
     hours: days.reduce((a, d) => a + Math.max(...FAKE_OTHERS.map(n => fakeDayHours(n, d))) + 0.3, 0)
   };
-  const me = { name: "You", hours: myPeriodSec(period) / 3600, me: true };
+  const me = { name: S.settings.userName || "You", hours: myPeriodSec(period) / 3600, me: true };
   const rest = [...sims, me].sort((a, b) => b.hours - a.hours);
   return [grandma, ...rest];
 }
 const AVATAR_COLORS = ["#A78BFA", "#86CBA5", "#F0C674", "#E68181", "#7DB7E8", "#F3A6D0", "#C5B3F5", "#9CD9B8"];
+const GRANDMA_AVATAR = "data:image/jpeg;base64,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";
+// Original knight-style icons (not Hollow Knight artwork). Each name gets its own look.
+function avatarSvg(name, color) {
+  let hsh = 0;
+  for (const ch of name) hsh = (hsh * 31 + ch.charCodeAt(0)) >>> 0;
+  const ink = "#18181B", pale = "#F4F4F5";
+  const looks = [
+    `<path d="M16 30 L22 14 L38 14 L44 30 Z" fill="${ink}"/><path d="M22 14 L17 4 L27 10 L30 2 L33 10 L43 4 L38 14 Z" fill="${ink}"/>`,
+    `<path d="M13 40 Q30 4 47 40 Z" fill="${ink}"/>`,
+    `<ellipse cx="30" cy="28" rx="13" ry="16" fill="${pale}"/><path d="M19 26 L27 28 M41 26 L33 28" stroke="${ink}" stroke-width="2" stroke-linecap="round"/>`,
+    `<path d="M14 42 L30 6 L46 42 Z" fill="${ink}"/>`,
+    `<circle cx="30" cy="27" r="14" fill="${ink}"/><path d="M22 8 L30 2 L38 8" stroke="${pale}" stroke-width="2" fill="none"/>`
+  ];
+  const look = looks[hsh % looks.length];
+  const eyes = (hsh % looks.length === 2) ? "" : `<circle cx="25" cy="31" r="2" fill="${pale}"/><circle cx="35" cy="31" r="2" fill="${pale}"/>`;
+  return `<svg class="avatar" viewBox="0 0 60 60" style="background:${color}"><circle cx="30" cy="30" r="30" fill="${color}"/>${look}${eyes}<path d="M16 60 Q18 46 30 44 Q42 46 44 60 Z" fill="${ink}"/></svg>`;
+}
+function leagueAvatar(r, color) {
+  if (r.name === "grand mother soog") return `<img class="avatar" src="${GRANDMA_AVATAR}" alt="grand mother soog" style="object-fit:cover">`;
+  if (r.me) return `<div class="avatar" style="background:${color}">${esc(r.name.charAt(0).toUpperCase())}</div>`;
+  return avatarSvg(r.name, color);
+}
 function renderLeague() {
   const period = S.ui.leaguePeriod;
   $$("#leagueTabs .tab").forEach(t => t.classList.toggle("active", t.dataset.period === period));
@@ -2217,7 +2487,7 @@ function renderLeague() {
       return `<div class="leader-row ${r.me ? "me" : ""}">
         <div class="rank ${i < 3 ? "top" : ""}">${i + 1}</div>
         <div class="row" style="min-width:0">
-          <div class="avatar" style="background:${avatar}">${esc(r.name.charAt(0).toUpperCase())}</div>
+          ${leagueAvatar(r, avatar)}
           <div style="min-width:0"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><strong>${esc(r.name)}</strong></div>
           <div class="small muted">${r.me ? "Your real study time" : sub}</div></div>
           ${r.sim ? '<span class="tag-sim">simulated</span>' : '<span class="badge s-done" style="margin-left:6px">you</span>'}
@@ -2232,7 +2502,7 @@ function renderLeague() {
     return `<div class="card ${r.me ? "me" : ""}" style="${r.me ? "border-color:var(--success)" : ""}">
       <div class="between"><span class="rank ${i < 3 ? "top" : ""}">#${i + 1}</span>${r.sim ? '<span class="tag-sim">simulated</span>' : '<span class="badge s-done">you</span>'}</div>
       <div class="row" style="margin-top:10px">
-        <div class="avatar" style="background:${avatar}">${esc(r.name.charAt(0).toUpperCase())}</div>
+        ${leagueAvatar(r, avatar)}
         <div style="min-width:0"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><strong>${esc(r.name)}</strong></div></div>
       </div>
       <div class="stat-val" style="font-size:22px;margin-top:10px">${r.hours.toFixed(1)} h</div>
@@ -2260,6 +2530,7 @@ function renderSettings() {
   $("#setHourPx").value = S.settings.hourPx;
   $("#setDefDur").value = S.settings.defaultTaskDuration;
   $("#setRememberSb").checked = !!S.settings.rememberSidebar;
+  $("#setName").value = S.settings.userName || "";
 }
 function bindSettings() {
   const onChange = async () => {
@@ -2274,11 +2545,12 @@ function bindSettings() {
     S.settings.hourPx = hp;
     S.settings.defaultTaskDuration = dd;
     S.settings.rememberSidebar = $("#setRememberSb").checked;
+    S.settings.userName = $("#setName").value.trim().slice(0, 24) || "";
     await saveSettings();
     applyTheme();
     refreshAll();
   };
-  ["#setTheme", "#setDailyGoal", "#setWeeklyGoal", "#setPlannerMode", "#setHourPx", "#setDefDur", "#setRememberSb"].forEach(sel => {
+  ["#setTheme", "#setDailyGoal", "#setWeeklyGoal", "#setPlannerMode", "#setHourPx", "#setDefDur", "#setRememberSb", "#setName"].forEach(sel => {
     $(sel).addEventListener("change", onChange);
   });
 }
@@ -2286,7 +2558,7 @@ function bindSettings() {
 /* ============================================================
    BACKUP & RESTORE
    ============================================================ */
-const BACKUP_KEYS = ["tasks", "studySessions", "books", "subjects", "chapters", "topics", "dailyReviews", "goals"];
+const BACKUP_KEYS = ["tasks", "studySessions", "books", "subjects", "chapters", "topics", "dailyReviews", "goals", "pageLogs"];
 
 async function buildBackup() {
   const data = {};
@@ -2485,6 +2757,7 @@ function renderPageInner(id) {
     case "library": renderLibrary(); break;
     case "topics": renderTopics(); break;
     case "reports": renderReports(); break;
+    case "log": renderLog(); break;
     case "league": renderLeague(); break;
     case "settings": renderSettings(); break;
     case "backup": {
@@ -2516,6 +2789,9 @@ function bindGlobal() {
     if (window.innerWidth <= 640) { S.settings.sidebarCollapsed = true; applySidebar(); }
   });
   $("#sbToggle").onclick = toggleSidebar;
+  $("#page-log").addEventListener("change", renderLog);
+  document.addEventListener("click", (e) => { const b = e.target.closest("[data-print]"); if (b) printSection(b.dataset.print); });
+  $("#page-log").addEventListener("input", renderLog);
 
   // Global action buttons
   document.addEventListener("click", async (e) => {
@@ -2542,6 +2818,7 @@ function bindGlobal() {
     else if (act === "cal-prev") { let { y, m } = S.ui.calMonth; m--; if (m < 0) { m = 11; y--; } S.ui.calMonth = { y, m }; renderCalendar(); }
     else if (act === "cal-next") { let { y, m } = S.ui.calMonth; m++; if (m > 11) { m = 0; y++; } S.ui.calMonth = { y, m }; renderCalendar(); }
     else if (act === "export") exportBackup();
+    else if (act === "export-log-pdf") exportLogPdf();
     else if (act === "reset-all") resetAll();
   });
 
