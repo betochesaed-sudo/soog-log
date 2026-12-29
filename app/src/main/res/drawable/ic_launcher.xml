@@ -1,17 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- StudyFlow icon: purple rounded square with an open book -->
+<!-- soog log icon: drawn with shapes, no picture file -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <path
-        android:fillColor="#A78BFA"
-        android:pathData="M18,0 L90,0 Q108,0 108,18 L108,90 Q108,108 90,108 L18,108 Q0,108 0,90 L0,18 Q0,0 18,0 Z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M28,36 L52,40 L52,76 L28,72 Z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M80,36 L56,40 L56,76 L80,72 Z" />
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <path android:fillColor="#101114"
+        android:pathData="M22,0 H78 Q100,0 100,22 V78 Q100,100 78,100 H22 Q0,100 0,78 V22 Q0,0 22,0 Z" />
+    <path android:fillColor="#D7D8DB" android:pathData="M30,15 L49,8 L68,15 L49,22 Z" />
+    <path android:strokeColor="#D7D8DB" android:strokeWidth="1.2" android:pathData="M64,16 L65.5,27" />
+    <path android:fillColor="#5B3DF5" android:pathData="M49,23 L73,52 L49,82 L26,52 Z" />
+    <path android:fillColor="#7A5CFF" android:pathData="M49,23 L58,52 L49,82 L40,52 Z" />
+    <path android:fillColor="#2E1BD6" android:pathData="M26,51.4 L73,51.4 L73,52.7 L26,52.7 Z" />
+    <path android:fillColor="#D7D8DB" android:strokeColor="#0E0E14" android:strokeWidth="2.4"
+        android:pathData="M35.4,50 a6.6,6.6 0 1,0 13.2,0 a6.6,6.6 0 1,0 -13.2,0 Z" />
+    <path android:fillColor="#D7D8DB" android:strokeColor="#0E0E14" android:strokeWidth="2.4"
+        android:pathData="M50.4,50 a6.6,6.6 0 1,0 13.2,0 a6.6,6.6 0 1,0 -13.2,0 Z" />
+    <path android:strokeColor="#0E0E14" android:strokeWidth="2.2" android:strokeLineCap="round"
+        android:pathData="M37.5,51 H46.5 M52.5,51 H61.5" />
+    <path android:fillColor="#0E0E14" android:pathData="M45.8,66 a3.2,4.2 0 1,0 6.4,0 a3.2,4.2 0 1,0 -6.4,0 Z" />
+    <path android:fillColor="#6B6B70" android:pathData="M38,94 H62 V96.4 H38 Z" />
+    <path android:fillColor="#D7D8DB" android:pathData="M42,85 H58 V94 H42 Z" />
+    <path android:strokeColor="#D7D8DB" android:strokeWidth="1.8" android:pathData="M58,86.6 a2.8,2.8 0 0,1 0,5.8" />
 </vector>
