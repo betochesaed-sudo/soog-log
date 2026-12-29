@@ -67,7 +67,7 @@ svg { display: block; flex-shrink: 0; }
 .hamburger { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; color: var(--text-2); margin-left: auto; }
 .sidebar.collapsed .hamburger { margin-left: 0; }
 .hamburger:hover { background: var(--surface-2); color: var(--text); }
-.nav { display: flex; flex-direction: column; gap: 2px; }
+.nav { display: flex; flex-direction: column; gap: 2px; flex: 1; min-height: 0; overflow-y: auto; }
 .nav-item {
   position: relative; display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 8px;
   color: var(--text-2); white-space: nowrap; transition: background .15s, color .15s; text-align: left; width: 100%;
@@ -299,14 +299,19 @@ textarea.input { resize: vertical; min-height: 70px; }
   .leader-row { grid-template-columns: 36px minmax(0, 1fr) 70px 84px; gap: 8px; }
 }
 @media (max-width: 640px) {
-  .sidebar { position: fixed; left: 0; top: 0; bottom: 0; box-shadow: var(--shadow); }
-  .sidebar.collapsed { width: 0; padding: 0; border: none; overflow: hidden; }
-  .sidebar.collapsed .sb-top { padding: 0; }
-  .sidebar:not(.collapsed) ~ .main { pointer-events: none; }
+  .sidebar.collapsed { width: var(--sidebar-w-collapsed); }
   .form-row { grid-template-columns: 1fr; }
   .g-4 { grid-template-columns: 1fr 1fr; }
   .timer-display { font-size: 42px; }
   .fab { right: 16px; bottom: 16px; }
+}
+
+/* Short screens (phone in landscape): tighter spacing so every icon fits */
+@media (max-height: 560px) {
+  .sb-top { padding: 0 6px 8px; min-height: 0; }
+  .nav-item { padding: 6px 0; }
+  .sidebar.collapsed .nav-item { padding: 6px 0; }
+  .sb-footer { display: none; }
 }
 
 /* Printed report (desktop print dialog, or Android print via the app) */
