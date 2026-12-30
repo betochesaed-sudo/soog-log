@@ -310,6 +310,10 @@ textarea.input { resize: vertical; min-height: 70px; }
   .fab { right: 16px; bottom: 16px; }
 }
 
+/* Marks: a blue line for league boxes still growing, a red line for manually added sessions */
+.leader-row.growing, .card.growing { box-shadow: inset 3px 0 0 #7DB7E8; }
+.list-item.manual { border-right: 3px solid var(--danger); }
+
 /* ===== Responsive layout: tablets, phones, landscape phones (desktop unchanged) ===== */
 @media (max-width: 900px) {
   .page { padding: 20px 16px 96px; }
@@ -2220,7 +2224,7 @@ function renderSessionHistory() {
   el.innerHTML = Object.keys(groups).sort().reverse().map(d => `
     <div class="section-sep">${esc(fmtDate(d))} · ${fmtDur(secOfSessions(groups[d]))}</div>
     <div class="stack">${groups[d].map(s => `
-      <div class="list-item">
+      <div class="list-item ${s.source === "timer" ? "" : "manual"}">
         <span class="dot" style="background:${subjectById(s.subjectId)?.color || "#92939D"}"></span>
         <div class="li-main">
           <div class="li-title">${esc(subjectById(s.subjectId)?.name || "No subject")}${bookById(s.bookId) ? " · " + esc(bookById(s.bookId).title) : ""}${topicById(s.topicId) ? " · " + esc(topicById(s.topicId).name) : ""}</div>
@@ -2621,22 +2625,44 @@ function leaguePeriodDays(period) {
   const n = new Date().getDate();
   return Array.from({ length: n }, (_, i) => addDays(today, -(n - 1 - i)));
 }
+// Simulated users study between 06:00 and 22:00: their hours grow through the day toward today's target.
+function leagueFraction(offsetHours) {
+  const n = new Date();
+  const hour = n.getHours() + n.getMinutes() / 60;
+  return Math.min(1, Math.max(0, (hour - 6 - offsetHours) / 16));
+}
+// Full-day hours for every fictional user on one date (the top 9 keep their hours, the rest study a little less)
+function leagueDayValues(dateK) {
+  const raw = FAKE_OTHERS.map(n => ({ n, v: fakeDayHours(n, dateK) })).sort((a, b) => b.v - a.v);
+  const out = {};
+  raw.forEach((x, i) => { out[x.n] = i < 9 ? x.v : Math.max(3, x.v - (1.5 + seededRand("lower|" + x.n)())); });
+  return out;
+}
 function leagueData(period) {
+  const today = todayKey();
   const days = leaguePeriodDays(period);
-  // Top 9 fictional users keep their hours (with grandma that is the top 10).
-  // Everyone else studies 1.5–2.5 h less, which lowers the table's average.
-  const raw = FAKE_OTHERS.map(name => ({
-    name, sim: true,
-    hours: days.reduce((a, d) => a + fakeDayHours(name, d), 0)
-  })).sort((a, b) => b.hours - a.hours);
-  const sims = raw.map((u, i) => i < 9 ? u : { ...u, hours: Math.max(3, u.hours - (1.5 + seededRand("lower|" + u.name)())) });
-  // Grandma stays first: each day she is 0.3 h above the highest other fictional user that day.
-  const grandma = {
-    name: "grand mother soog", sim: true,
-    hours: days.reduce((a, d) => a + Math.max(...FAKE_OTHERS.map(n => fakeDayHours(n, d))) + 0.3, 0)
-  };
-  const me = { name: S.settings.userName || "You", hours: myPeriodSec(period) / 3600, me: true };
-  const rest = [...sims, me].sort((a, b) => b.hours - a.hours);
+  const pastDays = days.filter(d => d !== today);
+  const total = {};
+  FAKE_OTHERS.forEach(n => { total[n] = 0; });
+  let grandmaPast = 0;
+  pastDays.forEach(d => {
+    const v = leagueDayValues(d);
+    FAKE_OTHERS.forEach(n => { total[n] += v[n]; });
+    grandmaPast += Math.max(...Object.values(v)) + 0.3;   // grand mother soog is always 0.3 h above the best
+  });
+  const tv = leagueDayValues(today);
+  const sims = FAKE_OTHERS.map(n => {
+    const offset = seededRand("offset|" + n)() - 0.5;      // each person starts a little earlier or later
+    const f = leagueFraction(offset);
+    const todayPart = tv[n] * f;
+    return { name: n, sim: true, todayPart, hours: total[n] + todayPart, growing: f > 0 && f < 1 };
+  });
+  const bestToday = Math.max(0, ...sims.map(s => s.todayPart));
+  const grandmaToday = leagueFraction(0) > 0 ? bestToday + 0.3 : 0;
+  const g0 = leagueFraction(0);
+  const grandma = { name: "grand mother soog", sim: true, hours: grandmaPast + grandmaToday, growing: g0 > 0 && g0 < 1 };
+  const me = { name: S.settings.userName || "You", hours: myPeriodSec(period) / 3600, me: true, growing: !!(S.timer && S.timer.status === "running") };
+  const rest = [...sims.map(({ name, sim, hours, growing }) => ({ name, sim, hours, growing })), me].sort((a, b) => b.hours - a.hours);
   return [grandma, ...rest];
 }
 const AVATAR_COLORS = ["#A78BFA", "#86CBA5", "#F0C674", "#E68181", "#7DB7E8", "#F3A6D0", "#C5B3F5", "#9CD9B8"];
@@ -2674,7 +2700,7 @@ function renderLeague() {
       const gap = i === 0 ? "" : (rows[i - 1].hours - r.hours).toFixed(1);
       const avatar = r.me ? "#86CBA5" : AVATAR_COLORS[i % AVATAR_COLORS.length];
       const sub = i === 0 ? "Top of the league" : gap !== "" ? `${gap} h behind the rank above` : "";
-      return `<div class="leader-row ${r.me ? "me" : ""}">
+      return `<div class="leader-row ${r.me ? "me" : ""} ${r.growing ? "growing" : ""}">
         <div class="rank ${i < 3 ? "top" : ""}">${i + 1}</div>
         <div class="row" style="min-width:0">
           ${leagueAvatar(r, avatar)}
@@ -2689,7 +2715,7 @@ function renderLeague() {
   const cards = rows.map((r, i) => {
     const gap = i === 0 ? "" : (rows[i - 1].hours - r.hours).toFixed(1);
     const avatar = r.me ? "#86CBA5" : AVATAR_COLORS[i % AVATAR_COLORS.length];
-    return `<div class="card ${r.me ? "me" : ""}" style="${r.me ? "border-color:var(--success)" : ""}">
+    return `<div class="card ${r.me ? "me" : ""} ${r.growing ? "growing" : ""}" style="${r.me ? "border-color:var(--success)" : ""}">
       <div class="between"><span class="rank ${i < 3 ? "top" : ""}">#${i + 1}</span>${r.sim ? '<span class="tag-sim">simulated</span>' : '<span class="badge s-done">you</span>'}</div>
       <div class="row" style="margin-top:10px">
         ${leagueAvatar(r, avatar)}
@@ -2706,7 +2732,7 @@ function renderLeague() {
   $("#leagueCards").style.display = cardMode ? "" : "none";
   $("#leagueLayoutBtn").textContent = cardMode ? "Table view" : "Card view";
   const meNote = meIndex >= 0 ? ` You are ranked #${meIndex + 1} in this period.` : "";
-  $("#leagueNote").textContent = "Fictional users show simulated hours. Your row uses your real recorded sessions." + meNote;
+  $("#leagueNote").textContent = "Fictional users study from 06:00 to 22:00, so their hours grow through the day. Your row uses your real recorded sessions." + meNote;
 }
 
 /* ============================================================
@@ -3114,6 +3140,7 @@ function bindGlobal() {
     }
   }, 60000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) renderTimer(); });
+  setInterval(() => { if (currentPage === "league") renderLeague(); }, 60000);
 
   // Close modal on overlay click
   $("#overlay").addEventListener("click", (e) => { if (e.target.id === "overlay") closeModal(); });
